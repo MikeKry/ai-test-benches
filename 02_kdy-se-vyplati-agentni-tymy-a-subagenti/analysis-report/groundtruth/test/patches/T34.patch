@@ -1,0 +1,25 @@
+From 6d1e5a8029ce25df0e26d339629ca6e78d6d3d02 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:07:43 +0100
+Subject: [PATCH 29/29] T34
+
+---
+ .../Sql/GraphQL/SqlQueryFieldTypeProvider.cs                    | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
+index 67deecd..f18548e 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
+@@ -199,8 +199,6 @@ public sealed class SqlQueryFieldTypeProvider : ISchemaBuilder
+             Type = typeType.Type,
+         };
+ 
+-        fieldType.RequirePermission(QueryPermissions.CreatePermissionForQuery(query.Name));
+-
+         async ValueTask<object> ResolveAsync(IResolveFieldContext<object> context)
+         {
+             var queryManager = context.RequestServices.GetRequiredService<IQueryManager>();
+-- 
+2.56.0.windows.2
+

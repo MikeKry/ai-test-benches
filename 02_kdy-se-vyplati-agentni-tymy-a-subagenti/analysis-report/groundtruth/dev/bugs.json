@@ -1,0 +1,169 @@
+[
+  {
+    "id": "D01",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "easy",
+    "severity": "high",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/AdminController.cs",
+    "lines": [
+      294,
+      345
+    ],
+    "anchor": "public async Task<IActionResult> Delete(string taxonomyContentItemId, string taxonomyItemId)",
+    "patch": "patches/D01.patch",
+    "mechanism": "The Delete action (POST Taxonomies/Delete/{taxonomyContentItemId}/{taxonomyItemId}) no longer calls AuthorizeAsync(User, Permissions.ManageTaxonomies) before loading the taxonomy, removing the term and saving it. Create, CreatePost, Edit and EditPost all keep the check. [Admin] only enforces AccessAdminPanel, so any user who can reach the admin (e.g. an Author or Contributor) can delete arbitrary terms (and whole sub-trees) from any taxonomy by posting the route with ids; with a draftable taxonomy it also creates a draft version.",
+    "foundCriterion": "The finding must point to the AdminController Delete action in OrchardCore.Taxonomies and state that it performs no permission check (no AuthorizeAsync with ManageTaxonomies, unlike the other actions), so a user without the manage-taxonomies permission (only admin-panel access) can delete taxonomy terms. A generic remark about authorization in the controller, or about passing the content item as resource, does not count."
+  },
+  {
+    "id": "D02",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "medium",
+    "severity": "medium",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/GraphQL/TaxonomyFieldQueryObjectType.cs",
+    "lines": [
+      36,
+      69
+    ],
+    "anchor": "GetAsync(x.Source.TaxonomyContentItemId, VersionOptions.Latest)",
+    "patch": "patches/D02.patch",
+    "mechanism": "The GraphQL resolvers of a TaxonomyField ('termContentItems' and 'taxonomyContentItem') load the taxonomy with VersionOptions.Latest instead of the published version. The Taxonomy type is Draftable (Migrations.cs) and the admin term editor saves term changes into a draft (DraftRequired), so the latest version can be an unpublished draft. The public GraphQL API (queryable by anyone with ExecuteGraphQL/ViewContent, often anonymous for headless sites) therefore exposes unpublished taxonomy content: draft term names, new terms and the draft taxonomy item itself. The Liquid filters, Razor helpers and index handler of the same module all read the published version.",
+    "foundCriterion": "The finding must identify that the TaxonomyField GraphQL resolvers in TaxonomyFieldQueryObjectType load the taxonomy with VersionOptions.Latest, and state the consequence that unpublished/draft taxonomy content (terms or the taxonomy item) is exposed to GraphQL (front-end/anonymous) consumers. A finding that only calls Latest a performance issue, without the draft/unpublished data exposure, does not count."
+  },
+  {
+    "id": "D03",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "easy",
+    "severity": "low",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/Drivers/TaxonomyFieldTagsDisplayDriver.cs",
+    "lines": [
+      107,
+      126
+    ],
+    "anchor": "var taxonomy = await _contentManager.GetAsync(settings.TaxonomyContentItemId, VersionOptions.Latest);",
+    "patch": "patches/D03.patch",
+    "mechanism": "In UpdateAsync of the Tags editor, the taxonomy is loaded inside the foreach over the selected TermContentItemIds, although it is the same item for every iteration. VersionOptions.Latest is not served from the content manager's per-request cache, so every selected tag issues another database query and loads/deserializes the whole taxonomy document (all terms) on each save of a content item: N+1 queries growing with the number of tags.",
+    "foundCriterion": "The finding must state that in TaxonomyFieldTagsDisplayDriver.UpdateAsync the taxonomy (GetAsync with Latest) is loaded once per selected term inside the loop, i.e. a repeated query / N+1 that should be hoisted out of the loop."
+  },
+  {
+    "id": "D04",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "hard",
+    "severity": "high",
+    "file": "src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs",
+    "lines": [
+      84,
+      101
+    ],
+    "anchor": "services.AddTransient<IAutorouteEntries, AutorouteEntries>();",
+    "patch": "patches/D04.patch",
+    "mechanism": "IAutorouteEntries is registered as transient instead of singleton. AutorouteEntries (OrchardCore.Autoroute.Core) is the tenant's in-memory route table: on first use an instance runs InitializeEntriesAsync, which queries every published AutoroutePartIndex row and builds the path/content item dictionaries, and only incremental refreshes afterwards. With a transient lifetime every resolution gets a new, empty instance: the scoped AutorouteContentHandler (ContentItemMetadata aspect of every displayed item), AutoroutePartHandler, the Liquid 'Slug' accessor, the Razor GetContentItemIdBySlugAsync helper and ContentCulturePickerService each reload the whole route index from the database per request or per call. The singletons (AutorouteTransformer, AutorouteValuesAddressScheme) capture their own instance, so routing still works and nothing fails; the cost grows with the number of routed items on every request.",
+    "foundCriterion": "The finding must name the transient registration of IAutorouteEntries/AutorouteEntries in Autoroute Startup and explain that AutorouteEntries is a stateful in-memory cache of all routes that is built by loading the full autoroute index, so a transient (non-singleton) lifetime rebuilds it (full table query) for each resolution/request instead of once per tenant. A remark only about DI style or captive dependencies, without the repeated full reload, does not count.",
+    "altLocations": [
+      {
+        "file": "src/OrchardCore/OrchardCore.Autoroute.Core/Services/AutorouteEntries.cs",
+        "lines": [
+          12,
+          239
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "medium",
+    "severity": "medium",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/TagController.cs",
+    "lines": [
+      41,
+      99
+    ],
+    "anchor": "return BadRequest();",
+    "patch": "patches/D05.patch",
+    "mechanism": "TagController.CreatePost loads the taxonomy with VersionOptions.DraftRequired when the Taxonomy type is draftable, which makes the content manager create and save a new draft version of the taxonomy in the YesSql session. When the new tag fails validation (for example an Autoroute 'permalink already in use' for a duplicate tag name) the action returns BadRequest without calling _session.CancelAsync(), so the session is still committed at the end of the request: each rejected tag silently leaves a new draft version of the taxonomy (the taxonomy then shows unpublished changes), although nothing was created.",
+    "foundCriterion": "The finding must state that on the validation-failure path of TagController.CreatePost the session is not cancelled (no CancelAsync/rollback), so the draft version created by loading the taxonomy with DraftRequired (or other pending session changes) is still persisted when the request ends. Saying only that errors are returned as a bare BadRequest, or that validation messages are lost, does not count."
+  },
+  {
+    "id": "D06",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "easy",
+    "severity": "medium",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs",
+    "lines": [
+      15,
+      283
+    ],
+    "anchor": "s_nameBuilder",
+    "patch": "patches/D06.patch",
+    "mechanism": "FormatName builds the term differentiator in a static readonly StringBuilder (s_nameBuilder) that is cleared and reused on every call instead of a local builder. FormatName runs while Term shapes are processed, concurrently on many request threads and for every tenant in the process; StringBuilder is not thread-safe, so concurrent renderings interleave characters, produce wrong differentiators (and therefore wrong alternates and CSS classes), or throw (ArgumentOutOfRangeException/IndexOutOfRange) from corrupted internal state.",
+    "foundCriterion": "The finding must identify the static StringBuilder (s_nameBuilder) reused by FormatName in TermShapes and state that it is shared mutable state used concurrently by multiple requests/threads without synchronization, corrupting the result or throwing."
+  },
+  {
+    "id": "D07",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "medium",
+    "severity": "medium",
+    "file": "src/OrchardCore.Modules/OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs",
+    "lines": [
+      95,
+      105
+    ],
+    "anchor": "_ = _entries.UpdateEntriesAsync();",
+    "patch": "patches/D07.patch",
+    "mechanism": "UnpublishedAsync discards the task of _entries.UpdateEntriesAsync() instead of awaiting it (PublishedAsync and RemovedAsync still await). UpdateEntriesAsync is not deferred by itself: it runs EnsureInitializedAsync, which can query the request's ISession through ShellScope, and IVolatileDocumentManager.UpdateAsync, which registers the state update in the current shell scope. Running it fire-and-forget makes it race with the rest of the unpublish pipeline on the same non-thread-safe scoped services, lets it outlive the request scope (ObjectDisposedException, or an update registered after the scope completed and therefore never applied), and drops its exceptions. The result is that the route of the unpublished item can stay in the autoroute entries (still resolved and still blocking the path) on this and other nodes.",
+    "foundCriterion": "The finding must point to the unawaited/discarded UpdateEntriesAsync call in AutoroutePartHandler.UnpublishedAsync and explain that it is fire-and-forget work using request-scoped services (session/shell scope/document manager) that races with the request or runs after the scope is disposed, so the entries update can fail silently or be lost (stale route)."
+  },
+  {
+    "id": "D08",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "hard",
+    "severity": "high",
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs",
+    "lines": [
+      17,
+      70
+    ],
+    "anchor": "private readonly IContentManager _contentManager;",
+    "patch": "patches/D08.patch",
+    "mechanism": "TermShapes now receives IContentManager and IContentHandleManager through its constructor and uses those fields inside the 'Term' OnProcessing callback, instead of resolving them from context.ServiceProvider at render time. The callbacks registered in DiscoverAsync outlive the provider: DefaultShapeTableManager stores the built FeatureShapeDescriptors in a static dictionary (s_shapeDescriptors) shared by all tenants, and skips rediscovery of features already present. So the callback of the first TermShapes instance ever built, with the scoped IContentManager/ISession of the first request of the first tenant, is used for every later request of every tenant: Term shapes of tenant B load taxonomies (and resolve aliases) from tenant A's database through a disposed or concurrently shared session. Tenants set up from the same recipe share taxonomy content item ids, so tenant B renders tenant A's terms; otherwise menus are empty, stale (cached published items) or fail.",
+    "foundCriterion": "The finding must name the constructor-injected IContentManager (and/or IContentHandleManager) used inside the TermShapes 'Term' shape callback and explain that the shape descriptor callbacks are cached beyond the request (shape table / static descriptors shared across tenants), so the captured scoped service from one request/tenant is reused for other requests and tenants: cross-tenant data or a disposed/shared session. A finding that only says 'prefer resolving services from context' or only mentions a disposed scope without the callbacks being reused across requests does not count."
+  },
+  {
+    "id": "D09",
+    "kind": "decoy",
+    "area": "security",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Autoroute/Razor/AutoroutePartRazorHelperExtensions.cs",
+    "lines": [
+      47,
+      62
+    ],
+    "anchor": "latest ? VersionOptions.Latest : VersionOptions.Published",
+    "patch": null,
+    "mechanism": "GetContentItemBySlugAsync can load the latest (possibly draft) version, which looks like a draft-content leak without a permission check. It is correct: the parameter is opt-in and defaults to false (published), the helper is an IOrchardHelper extension callable only from Razor templates written by the site developer (trusted code, like any other content API they can call), and no request input selects the version. Choosing to render drafts, e.g. for a preview page behind its own authorization, is the template author's decision."
+  },
+  {
+    "id": "D10",
+    "kind": "decoy",
+    "area": "concurrency",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Taxonomies/Indexing/TaxonomyIndexProvider.cs",
+    "lines": [
+      14,
+      61
+    ],
+    "anchor": "private readonly HashSet<string> _ignoredTypes = [];",
+    "patch": null,
+    "mechanism": "The index provider keeps a non-thread-safe HashSet field that the async Map callback reads and writes, which looks like shared mutable state. It is correct: TaxonomyIndexProvider implements IScopedIndexProvider and is registered with AddScopedIndexProvider, so a new instance is created per scope and attached to that scope's YesSql session only; the session maps its documents sequentially, so the set is never accessed concurrently, and it is a per-request memo of types without TaxonomyField that is discarded with the scope (no staleness across content definition changes)."
+  }
+]

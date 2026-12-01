@@ -1,0 +1,43 @@
+From 2080da3d1360c0c5284d91cd875a2f10c71f6a6f Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:57:49 +0100
+Subject: [PATCH 25/29] T25
+
+---
+ .../Sql/GraphQL/SqlQueryFieldTypeProvider.cs                | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
+index e9da369..67deecd 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs
+@@ -76,7 +76,7 @@ public sealed class SqlQueryFieldTypeProvider : ISchemaBuilder
+                 }
+                 else
+                 {
+-                    fieldType = BuildSchemaBasedFieldType(query, querySchema, fieldTypeName);
++                    fieldType = BuildSchemaBasedFieldType(queryManager, query, querySchema, fieldTypeName);
+                 }
+ 
+                 if (fieldType != null)
+@@ -91,7 +91,7 @@ public sealed class SqlQueryFieldTypeProvider : ISchemaBuilder
+         }
+     }
+ 
+-    private FieldType BuildSchemaBasedFieldType(Query query, JsonNode querySchema, string fieldTypeName)
++    private FieldType BuildSchemaBasedFieldType(IQueryManager queryManager, Query query, JsonNode querySchema, string fieldTypeName)
+     {
+         var properties = querySchema["properties"]?.AsObject();
+         if (properties == null)
+@@ -163,8 +163,6 @@ public sealed class SqlQueryFieldTypeProvider : ISchemaBuilder
+ 
+         async ValueTask<object> ResolveAsync(IResolveFieldContext<object> context)
+         {
+-            var queryManager = context.RequestServices.GetRequiredService<IQueryManager>();
+-
+             var iQuery = await queryManager.GetQueryAsync(query.Name);
+ 
+             var parameters = context.GetArgument<string>("parameters");
+-- 
+2.56.0.windows.2
+

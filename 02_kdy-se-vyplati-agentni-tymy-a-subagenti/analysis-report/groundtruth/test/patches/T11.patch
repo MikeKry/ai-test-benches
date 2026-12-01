@@ -1,0 +1,28 @@
+From 84415b0aa24271238eca85b0625c8c5d3da32f06 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:05:28 +0100
+Subject: [PATCH 11/29] T11
+
+---
+ .../Controllers/FeatureProfilesController.cs                  | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs
+index 8e02001..752eded 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs
+@@ -185,9 +185,9 @@ public sealed class FeatureProfilesController : Controller
+     {
+         return await ProcessSaveAsync(model, submit, false, async (profile) =>
+         {
+-            await _featureProfilesManager.RemoveFeatureProfileAsync(profile.Id);
+-
+             await _featureProfilesManager.UpdateFeatureProfileAsync(profile.Id, profile);
++
++            await _featureProfilesManager.RemoveFeatureProfileAsync(profile.Id);
+         });
+     }
+ 
+-- 
+2.56.0.windows.2
+

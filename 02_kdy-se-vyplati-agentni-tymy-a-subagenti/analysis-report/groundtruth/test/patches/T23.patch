@@ -1,0 +1,48 @@
+From e64b25b033210db822d945a4ebad4f1270b68239 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:01:42 +0100
+Subject: [PATCH 23/29] T23
+
+---
+ .../Cache/DefaultSitemapCacheProvider.cs                  | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs
+index 031f26d..aad7eea 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs
+@@ -1,7 +1,6 @@
+ using Microsoft.AspNetCore.Hosting;
+ using Microsoft.Extensions.FileProviders;
+ using Microsoft.Extensions.Logging;
+-using OrchardCore.Environment.Shell;
+ using OrchardCore.Modules;
+ 
+ namespace OrchardCore.Sitemaps.Cache;
+@@ -18,11 +17,10 @@ public class DefaultSitemapCacheProvider : ISitemapCacheProvider
+ 
+     public DefaultSitemapCacheProvider(
+         IWebHostEnvironment webHostEnvironment,
+-        ShellSettings shellSettings,
+         ILogger<DefaultSitemapCacheProvider> logger
+         )
+     {
+-        var path = GetSitemapCachePath(webHostEnvironment, shellSettings, SitemapCachePath);
++        var path = GetSitemapCachePath(webHostEnvironment, SitemapCachePath);
+ 
+         if (!Directory.Exists(path))
+         {
+@@ -177,8 +175,8 @@ public class DefaultSitemapCacheProvider : ISitemapCacheProvider
+         return Task.FromResult<IEnumerable<string>>(results);
+     }
+ 
+-    private static string GetSitemapCachePath(IWebHostEnvironment webHostEnvironment, ShellSettings shellSettings, string cachePath)
++    private static string GetSitemapCachePath(IWebHostEnvironment webHostEnvironment, string cachePath)
+     {
+-        return PathExtensions.Combine(webHostEnvironment.GetWebRootPathOrDefault(), shellSettings.Name, cachePath);
++        return PathExtensions.Combine(webHostEnvironment.GetWebRootPathOrDefault(), cachePath);
+     }
+ }
+-- 
+2.56.0.windows.2
+

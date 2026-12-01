@@ -1,0 +1,44 @@
+From 419714412040252f67f88a98c2165c3b4153770c Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:01:00 +0100
+Subject: [PATCH 18/29] T18
+
+---
+ .../OrchardCore.Sitemaps/Routing/SitemapEntries.cs | 14 ++++++--------
+ 1 file changed, 6 insertions(+), 8 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs
+index 5ae9f0f..c06c301 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs
+@@ -47,10 +47,10 @@ public class SitemapEntries
+ 
+     private async Task BuildEntriesAsync(string identifier)
+     {
+-        var document = new SitemapRouteDocument()
+-        {
+-            Identifier = identifier,
+-        };
++        _document ??= new SitemapRouteDocument();
++        _document.Identifier = identifier;
++        _document.SitemapIds.Clear();
++        _document.SitemapPaths.Clear();
+ 
+         var sitemaps = await _sitemapManager.GetSitemapsAsync();
+         foreach (var sitemap in sitemaps)
+@@ -60,10 +60,8 @@ public class SitemapEntries
+                 continue;
+             }
+ 
+-            document.SitemapIds[sitemap.Path] = sitemap.SitemapId;
+-            document.SitemapPaths[sitemap.SitemapId] = sitemap.Path;
++            _document.SitemapIds[sitemap.Path] = sitemap.SitemapId;
++            _document.SitemapPaths[sitemap.SitemapId] = sitemap.Path;
+         }
+-
+-        _document = document;
+     }
+ }
+-- 
+2.56.0.windows.2
+

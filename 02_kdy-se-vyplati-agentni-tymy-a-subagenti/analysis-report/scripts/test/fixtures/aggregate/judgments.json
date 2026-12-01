@@ -1,0 +1,89 @@
+{
+  "set": "fixture",
+  "judge": { "model": "judge", "sessions": 1, "costUsd": 0.5, "durationS": 10 },
+  "runs": {
+    "mega_1": {
+      "code": "R01",
+      "findingsTotal": 10,
+      "unmatched": ["F5", "F6", "F7", "F8", "F9", "F10"],
+      "satisfying": ["F1", "F2", "F3", "F4"],
+      "items": {
+        "T01": { "kind": "seeded", "found": true, "findings": ["F1"], "reason": "" },
+        "T02": { "kind": "seeded", "found": true, "findings": ["F2", "F3"], "reason": "" },
+        "T03": { "kind": "decoy", "fellForDecoy": true, "findings": ["F9"], "reason": "" },
+        "T04": { "kind": "historical", "found": true, "findings": ["F4"], "reason": "" }
+      },
+      "adjudication": {
+        "poolSize": 5,
+        "sampleSize": 3,
+        "findings": [
+          { "id": "F5", "verdict": "valid", "duplicateOf": null, "reason": "" },
+          { "id": "F6", "verdict": "disputed", "duplicateOf": null, "reason": "" },
+          { "id": "F7", "verdict": "invalid", "duplicateOf": "F5", "reason": "" }
+        ]
+      }
+    },
+    "mega_2": {
+      "code": "R02",
+      "findingsTotal": 5,
+      "unmatched": ["F2", "F3", "F4", "F5"],
+      "satisfying": ["F1"],
+      "items": {
+        "T01": { "kind": "seeded", "found": true, "findings": ["F1"], "reason": "" },
+        "T02": { "kind": "seeded", "found": false, "findings": [], "reason": "" },
+        "T03": { "kind": "decoy", "fellForDecoy": false, "findings": [], "reason": "" },
+        "T04": { "kind": "historical", "found": false, "findings": [], "reason": "" }
+      },
+      "adjudication": {
+        "poolSize": 4,
+        "sampleSize": 4,
+        "findings": [
+          { "id": "F2", "verdict": "valid", "duplicateOf": null, "reason": "" },
+          { "id": "F3", "verdict": "valid", "duplicateOf": null, "reason": "" },
+          { "id": "F4", "verdict": "valid", "duplicateOf": null, "reason": "" },
+          { "id": "F5", "verdict": "valid", "duplicateOf": null, "reason": "" }
+        ]
+      }
+    },
+    "baseline_1": {
+      "code": "R03",
+      "findingsTotal": 4,
+      "unmatched": ["F1", "F3", "F4"],
+      "satisfying": ["F2"],
+      "items": {
+        "T01": { "kind": "seeded", "found": false, "findings": [], "reason": "" },
+        "T02": { "kind": "seeded", "found": true, "findings": ["F2"], "reason": "" },
+        "T03": { "kind": "decoy", "fellForDecoy": false, "findings": [], "reason": "" },
+        "T04": { "kind": "historical", "found": false, "findings": [], "reason": "" }
+      },
+      "adjudication": {
+        "poolSize": 3,
+        "sampleSize": 2,
+        "findings": [
+          { "id": "F1", "verdict": "invalid", "duplicateOf": null, "reason": "" },
+          { "id": "F3", "verdict": "invalid", "duplicateOf": null, "reason": "" }
+        ]
+      }
+    },
+    "baseline_2": {
+      "code": "R04",
+      "findingsTotal": 2,
+      "unmatched": ["F1", "F2"],
+      "satisfying": [],
+      "items": {
+        "T01": { "kind": "seeded", "found": false, "findings": [], "reason": "" },
+        "T02": { "kind": "seeded", "found": false, "findings": [], "reason": "" },
+        "T03": { "kind": "decoy", "fellForDecoy": false, "findings": [], "reason": "" },
+        "T04": { "kind": "historical", "found": false, "findings": [], "reason": "" }
+      },
+      "adjudication": {
+        "poolSize": 2,
+        "sampleSize": 2,
+        "findings": [
+          { "id": "F1", "verdict": "invalid", "duplicateOf": null, "reason": "" },
+          { "id": "F2", "verdict": "invalid", "duplicateOf": null, "reason": "" }
+        ]
+      }
+    }
+  }
+}

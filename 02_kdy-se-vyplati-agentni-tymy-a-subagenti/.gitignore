@@ -1,0 +1,10 @@
+# Everything a run produces stays local.
+config.env
+node_modules/
+*.log
+/analysis-report/.authoring/
+/analysis-report/results/
+/analysis-report/review/
+/analysis-report/review-dev/
+/analysis-report/probes/
+/analysis-report/snapshots/verify-*/

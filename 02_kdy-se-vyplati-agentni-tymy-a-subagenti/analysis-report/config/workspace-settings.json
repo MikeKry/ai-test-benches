@@ -1,0 +1,9 @@
+{
+  "effortLevel": "medium",
+  "permissions": {
+    "deny": [
+      "Read(//d/Projects/testbench/**)",
+      "Read(//D:/Projects/testbench/**)"
+    ]
+  }
+}

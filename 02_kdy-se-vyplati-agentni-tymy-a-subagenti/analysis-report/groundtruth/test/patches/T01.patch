@@ -1,0 +1,46 @@
+From eaa238c87007a4f16f787d867de15ee96dc7b884 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:55:51 +0100
+Subject: [PATCH 01/29] T01
+
+---
+ .../Controllers/QueryApiController.cs                  | 10 ----------
+ 1 file changed, 10 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs b/src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs
+index 6643413..8c07f0a 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs
+@@ -14,15 +14,12 @@ namespace OrchardCore.Queries.Controllers;
+ [AllowAnonymous]
+ public sealed class QueryApiController : ControllerBase
+ {
+-    private readonly IAuthorizationService _authorizationService;
+     private readonly IQueryManager _queryManager;
+ 
+     public QueryApiController(
+-        IAuthorizationService authorizationService,
+         IQueryManager queryManager
+         )
+     {
+-        _authorizationService = authorizationService;
+         _queryManager = queryManager;
+     }
+ 
+@@ -49,13 +46,6 @@ public sealed class QueryApiController : ControllerBase
+             return NotFound();
+         }
+ 
+-        if (!await _authorizationService.AuthorizeAsync(User, Permissions.CreatePermissionForQuery(query.Name)))
+-        {
+-            // Intentionally not returning Unauthorized as it is not usable from APIs and would
+-            // expose the existence of a named query (not a concern per se).
+-            return NotFound();
+-        }
+-
+         if (Request.Method == HttpMethods.Post && string.IsNullOrEmpty(parameters))
+         {
+             using var reader = new StreamReader(Request.Body, Encoding.UTF8);
+-- 
+2.56.0.windows.2
+

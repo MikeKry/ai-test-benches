@@ -1,0 +1,41 @@
+From 938c1d13f2b94e9e22195aa811218104ffa7e85d Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:12:21 +0100
+Subject: [PATCH 3/8] D03
+
+---
+ .../Drivers/TaxonomyFieldTagsDisplayDriver.cs      | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Taxonomies/Drivers/TaxonomyFieldTagsDisplayDriver.cs b/src/OrchardCore.Modules/OrchardCore.Taxonomies/Drivers/TaxonomyFieldTagsDisplayDriver.cs
+index 1b2b21d..747eaae 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Taxonomies/Drivers/TaxonomyFieldTagsDisplayDriver.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Taxonomies/Drivers/TaxonomyFieldTagsDisplayDriver.cs
+@@ -105,17 +105,17 @@ public sealed class TaxonomyFieldTagsDisplayDriver : ContentFieldDisplayDriver<T
+         }
+ 
+         // Update display text for tags.
+-        var taxonomy = await _contentManager.GetAsync(settings.TaxonomyContentItemId, VersionOptions.Latest);
+-
+-        if (taxonomy == null)
+-        {
+-            return null;
+-        }
+-
+         var terms = new List<ContentItem>();
+ 
+         foreach (var termContentItemId in field.TermContentItemIds)
+         {
++            var taxonomy = await _contentManager.GetAsync(settings.TaxonomyContentItemId, VersionOptions.Latest);
++
++            if (taxonomy == null)
++            {
++                return null;
++            }
++
+             var term = TaxonomyOrchardHelperExtensions.FindTerm(
+                 (JsonArray)taxonomy.Content["TaxonomyPart"]["Terms"],
+                 termContentItemId);
+-- 
+2.56.0.windows.2
+

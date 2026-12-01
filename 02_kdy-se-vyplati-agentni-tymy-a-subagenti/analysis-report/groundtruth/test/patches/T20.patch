@@ -1,0 +1,30 @@
+From 0434d714d68b1db7f8cc686361d59eafef73ec46 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:04:17 +0100
+Subject: [PATCH 20/29] T20
+
+---
+ .../Services/MediaFileStoreResolverMiddleware.cs           | 7 -------
+ 1 file changed, 7 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaFileStoreResolverMiddleware.cs b/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaFileStoreResolverMiddleware.cs
+index 29c84ca..707d63a 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaFileStoreResolverMiddleware.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaFileStoreResolverMiddleware.cs
+@@ -65,13 +65,6 @@ public class MediaFileStoreResolverMiddleware
+         var isFileCached = await _mediaFileStoreCache.IsCachedAsync(subPathValue);
+         if (isFileCached)
+         {
+-            // When multiple requests occur for the same file the download
+-            // may already be in progress so we wait for it to complete.
+-            if (_workers.TryGetValue(subPathValue, out var writeTask))
+-            {
+-                await writeTask.Value;
+-            }
+-
+             await _next(context);
+             return;
+         }
+-- 
+2.56.0.windows.2
+

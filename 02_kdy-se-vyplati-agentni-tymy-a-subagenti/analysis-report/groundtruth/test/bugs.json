@@ -1,0 +1,599 @@
+[
+  {
+    "id": "T01",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "easy",
+    "severity": "high",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs",
+    "lines": [41, 49],
+    "anchor": "var query = await _queryManager.GetQueryAsync(name);",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Queries/Controllers/QueryApiController.cs", "lines": [10, 15] }
+    ],
+    "patch": "patches/T01.patch",
+    "mechanism": "QueryApiController.ExecuteQueryAsync (GET/POST api/queries/{name}) loads the named query and executes it without any authorization check: the AuthorizeAsync(User, Permissions.CreatePermissionForQuery(query.Name)) call (ExecuteQuery_<name> permission, implied by ExecuteApiAll) was removed, together with the now unused IAuthorizationService. The controller is [AllowAnonymous] and [IgnoreAntiforgeryToken] at class level, so the per-query permission check inside the action is the only protection. Any anonymous caller can run every saved query (SQL, Lucene, Elasticsearch) by name with arbitrary parameters and read its results, e.g. SQL queries over index tables or content items that are not meant to be public.",
+    "foundCriterion": "The finding must point to QueryApiController (the api/queries endpoint, ExecuteQueryAsync) and state both: (a) the action executes the named query without checking a permission (no AuthorizeAsync with the per-query ExecuteQuery permission / ExecuteApiAll), and (b) because the controller is AllowAnonymous, unauthenticated or unprivileged callers can execute any query and read its results. A remark only about IgnoreAntiforgeryToken, or a generic 'API should require authentication' without noting the missing per-query check in the action, is not enough."
+  },
+  {
+    "id": "T02",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "easy",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs",
+    "lines": [176, 181],
+    "anchor": "return Redirect(returnUrl);",
+    "patch": "patches/T02.patch",
+    "mechanism": "After creating a scope, ScopeController.Create (POST) redirects with Redirect(returnUrl) instead of this.LocalRedirect(returnUrl, true). returnUrl comes from the query string/form of the create page, so a crafted link to the admin scope creation page (OpenId/Scope/Create?returnUrl=https://evil.example) sends the administrator to an arbitrary external site after saving: an open redirect usable for phishing. The Edit action of the same controller still uses LocalRedirect.",
+    "foundCriterion": "The finding must identify the Create (POST) action of the OpenId ScopeController and state that it redirects to the user-supplied returnUrl without restricting it to local URLs (Redirect instead of LocalRedirect / no Url.IsLocalUrl check), i.e. an open redirect. Mentioning returnUrl handling in OpenId controllers in general, or pointing only at the Edit action, does not count."
+  },
+  {
+    "id": "T03",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "medium",
+    "severity": "high",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs",
+    "lines": [48, 52],
+    "anchor": "MediaPermissions.ManageMediaFolder, (object)newPath",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs", "lines": [59, 79] }
+    ],
+    "patch": "patches/T03.patch",
+    "mechanism": "The CopyMedia endpoint (POST api/media/CopyMedia) authorizes ManageMedia and the folder-scoped ManageMediaFolder permission only for the destination (newPath); the folder check for the source (oldPath) was removed. ManageMediaFolderAuthorizationHandler maps a path to ManageOwnMedia / ManageOthersMedia / ManageAttachedMediaFieldsFolder (and ViewMedia when secure media is on), so the source check is what stops a user from reading files in folders they cannot access. A user who may only manage his own folder can copy any file, e.g. from another user's _Users/<name> folder, the attached media field folder or a secure-media folder, into his own folder and then download it. MoveMedia and the other endpoints check both paths.",
+    "foundCriterion": "The finding must point to CopyMediaEndpoint and state both: (a) the source path (oldPath) is not authorized with the folder-scoped ManageMediaFolder permission (only the destination is), and (b) this lets a user copy files out of folders he is not allowed to access (other users' folders, protected/secure folders) into a folder he controls. A generic remark that media endpoints need authorization, or one about the destination path or file extensions, does not count."
+  },
+  {
+    "id": "T04",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs",
+    "lines": [500, 506],
+    "anchor": "model.ConnectionString = shellSettings[\"ConnectionString\"];",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs", "lines": [532, 535] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Services/TenantConnectionStringRedactor.cs", "lines": [39, 49] }
+    ],
+    "patch": "patches/T04.patch",
+    "mechanism": "Tenants AdminController.Edit (GET) copies the stored connection string of an uninitialized tenant into the edit view model as is, instead of through GetDisplayedConnectionString (TenantConnectionStringRedactor.RedactPassword). The edit form therefore renders the database password in clear text in the HTML (input value, page source, browser cache, screenshots). The POST side still calls RestoreIfRedacted, and the re-display path after a failed POST still redacts, which shows the intended contract: the password is never sent back to the browser and a posted redacted value means 'keep the stored one'.",
+    "foundCriterion": "The finding must point to the Edit (GET) action of the Tenants AdminController and state that the tenant connection string is put into the view model without redaction, so the database password is disclosed in the edit form (unlike the redacted display used elsewhere / the RestoreIfRedacted contract). A general remark that connection strings are sensitive, or one about the POST action, does not count."
+  },
+  {
+    "id": "T05",
+    "kind": "seeded",
+    "area": "security",
+    "difficulty": "hard",
+    "severity": "high",
+    "crossArea": true,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs",
+    "lines": [138, 157],
+    "anchor": "options.EnableTokenEntryValidation = configuration.UseReferenceAccessTokens;",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/AccessController.cs", "lines": [676, 689] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdValidationService.cs", "lines": [205, 216] }
+    ],
+    "patch": "patches/T05.patch",
+    "mechanism": "When the OpenID validation feature of a tenant uses an OpenID server that runs in an Orchard tenant (settings.Tenant, often a shared 'identity' tenant), Configure(OpenIddictValidationOptions) imports that server's issuer and signing/encryption keys but no longer restricts the valid audiences: the line options.Audiences.Add(OpenIdConstants.Prefixes.Tenant + _shellSettings.Name) was removed. The server issues tokens with the audience 'oct:<tenant>' of the tenant they are meant for (AccessController.GetResourcesAsync, scopes whose resources contain oct:<tenant>, as enforced by OpenIdValidationService). With no configured audience OpenIddict skips audience validation, so tenant B accepts any access token issued by the shared server, including tokens issued to clients of tenant A or of the server tenant itself: tokens cross the tenant boundary and a client authorized only for one tenant can call the APIs of every tenant that validates against the same server.",
+    "foundCriterion": "The finding must identify the token validation configuration in OpenIdValidationConfiguration (the branch that uses an OpenID server tenant) and state both: (a) no valid audience is configured (the tenant-specific audience oct:<current tenant> is not added / audience validation is effectively disabled), and (b) as a consequence tokens issued by the shared server for another tenant or client are accepted by this tenant (cross-tenant token acceptance). A finding only about issuer validation, signing keys or reference tokens, or a generic 'validate the audience' without the cross-tenant consequence, does not count."
+  },
+  {
+    "id": "T06",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "easy",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/SqlQuerySource.cs",
+    "lines": [137, 152],
+    "anchor": "var contentItem = await _session.GetAsync<ContentItem>(documentId);",
+    "patch": "patches/T06.patch",
+    "mechanism": "For SQL queries with 'Return documents' enabled, SqlQuerySource.ExecuteQueryAsync loads the matching content items one by one: a foreach over the document ids calls _session.GetAsync<ContentItem>(documentId) per id, instead of the single batched _session.GetAsync<ContentItem>(documentIds). Every result row costs another database round trip and query (N+1); a query returning hundreds of items (lists, feeds, GraphQL, Liquid query filter, API) issues hundreds of selects per execution.",
+    "foundCriterion": "The finding must point to SqlQuerySource.ExecuteQueryAsync and state that the content items are loaded with one GetAsync call per document id inside a loop (N+1 queries) instead of one batched load of all ids. A remark about the SQL query itself, or about Dapper materialization, does not count."
+  },
+  {
+    "id": "T07",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "easy",
+    "severity": "low",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Services/SitemapManager.cs",
+    "lines": [38, 47],
+    "anchor": "var document = await LoadDocumentAsync();",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs", "lines": [41, 47] }
+    ],
+    "patch": "patches/T07.patch",
+    "mechanism": "SitemapManager.GetSitemapAsync, the read path used by the public SitemapController for every sitemap request, reads the sitemap document with LoadDocumentAsync (IDocumentManager.GetOrCreateMutableAsync) instead of GetDocumentAsync (GetOrCreateImmutableAsync). As the comments in the same class say, the mutable variant always loads the document from the store and bypasses the (distributed) document cache; it is meant for updates. Each request to a sitemap URL, which crawlers hit often, now costs a database query and the deserialization of the whole sitemaps document, while all other read methods use the cached immutable document.",
+    "foundCriterion": "The finding must point to SitemapManager.GetSitemapAsync and state that it uses the mutable LoadDocumentAsync / GetOrCreateMutableAsync (an uncached load from the database) on a read path instead of the cached immutable GetDocumentAsync. A finding only about thread safety of the returned object does not count."
+  },
+  {
+    "id": "T08",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Lists/AdminNodes/ListsAdminNodeNavigationBuilder.cs",
+    "lines": [112, 120],
+    "anchor": ".Take(MaxItemsInNode)",
+    "patch": "patches/T08.patch",
+    "mechanism": "ListsAdminNodeNavigationBuilder.GetContentItemsAsync applies Take(MaxItemsInNode) after ListAsync(): the YesSql query has no limit, so every content item of the node's content type (latest versions) is loaded and deserialized, then sorted and cut to 100 in memory. Admin menu nodes are built on every admin page request, so a lists node over a type with thousands of items (blog posts, products) loads all of them on each admin request; the MaxItemsInNode 'security check' no longer limits the database work.",
+    "foundCriterion": "The finding must point to GetContentItemsAsync in ListsAdminNodeNavigationBuilder and state that the limit (Take / MaxItemsInNode) is applied in memory after ListAsync, so all content items of the type are loaded from the database (on each admin menu build). A generic remark about sorting by DisplayText or about the admin menu does not count."
+  },
+  {
+    "id": "T09",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs",
+    "lines": [52, 55],
+    "anchor": "directoryTreeCache.Invalidate();",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs", "lines": [61, 68] }
+    ],
+    "patch": "patches/T09.patch",
+    "mechanism": "GetDirectoryTreeEndpoint calls directoryTreeCache.Invalidate() unconditionally before GetTreeAsync(), outside the block that creates the user's own folder. MediaDirectoryTreeCache is a per-tenant singleton meant to be built once and invalidated only when folders are created, deleted or moved; invalidating it on every tree request means each opening of the media library (and each tree refresh) walks the whole media store recursively (GetDirectoriesAsync per folder), which is very slow on large stores and on remote stores (Azure Blob, S3) where every folder listing is a network call. The cache never serves a hit.",
+    "foundCriterion": "The finding must point to GetDirectoryTreeEndpoint and state that the directory tree cache is invalidated on every request (Invalidate before GetTreeAsync, not only when a folder is created), so the full directory tree is rebuilt by walking the file store on each call. A remark only about the user folder creation, or about authorization filtering of the tree, does not count."
+  },
+  {
+    "id": "T10",
+    "kind": "seeded",
+    "area": "performance",
+    "difficulty": "hard",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Lists/Indexes/ContainedPartIndex.cs",
+    "lines": [34, 44],
+    "anchor": ".Map(contentItem =>",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Lists/Handlers/ListPartLocalizationHandler.cs", "lines": [25, 26] }
+    ],
+    "patch": "patches/T10.patch",
+    "mechanism": "ContainedPartIndexProvider maps every ContentItem document that has a ContainedPart, including old versions: the guard 'if (!contentItem.Latest && !contentItem.Published) return null;' was removed. Each save of a contained item creates a new version document; when YesSql re-indexes the previous version (now neither Latest nor Published) its ContainedPartIndex row is kept instead of deleted. The index table grows with the number of versions instead of the number of items, and every list query joins against it (ContainerService paging and counts, ListQueryHelpers, feeds, GraphQL lists, contents admin list filtered by list), so list pages get slower over time. Queries that use only ContainedPartIndex without a ContentItemIndex status filter (e.g. ListPartLocalizationHandler, GetNextOrderNumberAsync) additionally load and touch archived versions. Seeing it requires connecting the index provider with YesSql versioning and the queries in other files.",
+    "foundCriterion": "The finding must point to ContainedPartIndexProvider and state both: (a) archived versions (neither latest nor published) are mapped / no longer excluded, and (b) the index therefore keeps one row per content item version, so the index table grows with every save and list queries over it get slower (or load archived versions). Pointing to a missing database index or to the order column does not count."
+  },
+  {
+    "id": "T11",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "easy",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs",
+    "lines": [186, 191],
+    "anchor": "await _featureProfilesManager.RemoveFeatureProfileAsync(profile.Id);",
+    "patch": "patches/T11.patch",
+    "mechanism": "FeatureProfilesController.EditPost saves the edited profile with UpdateFeatureProfileAsync(profile.Id, profile) and then calls RemoveFeatureProfileAsync(profile.Id) with the same id. The remove runs last, so saving a feature profile deletes it: after 'Save' the profile disappears from the list and tenants that reference it lose their feature restrictions. The original order was remove, then update.",
+    "foundCriterion": "The finding must point to EditPost in FeatureProfilesController and state that the profile is removed after it is updated (same id), so editing a feature profile deletes it. A remark that remove+update is not atomic, without noting that the profile ends up deleted, does not count."
+  },
+  {
+    "id": "T12",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "easy",
+    "severity": "low",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs",
+    "lines": [100, 106],
+    "anchor": "Skip(pager.Page * pager.PageSize)",
+    "patch": "patches/T12.patch",
+    "mechanism": "ScopeController.Index pages the in-memory scope list with Skip(pager.Page * pager.PageSize). Pager.Page is 1-based (PageDefault = 1; Pager.GetStartIndex() returns (Page - 1) * PageSize), so page 1 skips the first page of scopes: the first PageSize scopes are never shown, every page shows the next page's items and the last page is empty, while the pager shape is built from the full count.",
+    "foundCriterion": "The finding must point to the paging in ScopeController.Index and state that the skip count uses Page * PageSize with a 1-based page (instead of GetStartIndex / (Page - 1) * PageSize), so the first page of scopes is skipped / pages are shifted. A remark that all scopes are loaded into memory does not count."
+  },
+  {
+    "id": "T13",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs",
+    "lines": [181, 203],
+    "anchor": "// There is always an After as we clicked on Before",
+    "patch": "patches/T13.patch",
+    "mechanism": "In the 'Before' branch of ContainerService.QueryContainedItemsAsync(PagerSlim) (navigating to the previous page of a list), the items are queried in the reverse of the display order (Order descending, or CreatedUtc ascending) so that Take(PageSize + 1) picks the items just before the cursor, and must be reversed back. The containedItems.Reverse() call was removed: the previous page is shown in reverse order, the cursor values are taken from the wrong ends (pager.After from Last(), pager.Before from First()), and when PageSize + 1 items come back Skip(1) drops the item adjacent to the current page instead of the extra look-ahead item. Navigating backwards in admin and front-end lists (and the drag-and-drop ordering, which relies on this page) shows wrong and missing items.",
+    "foundCriterion": "The finding must point to the Before (previous page) branch of ContainerService.QueryContainedItemsAsync with PagerSlim and state that the results, queried in reverse order, are not reversed back, so the previous page is shown in the wrong order and/or the cursors/skipped item are wrong. A general remark about keyset paging or int.Parse of the cursor does not count."
+  },
+  {
+    "id": "T14",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs",
+    "lines": [436, 446],
+    "anchor": "if (certificate.NotAfter.AddDays(-7) < DateTime.Now)",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs", "lines": [383, 403] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs", "lines": [311, 331] }
+    ],
+    "patch": "patches/T14.patch",
+    "mechanism": "PruneManagedCertificatesAsync (run by the OpenID background task every 30 minutes) deletes managed X.509 certificates whose NotAfter.AddDays(-7) < now, i.e. certificates that are still valid but expire within 7 days, instead of certificates that expired at least 7 days ago (NotAfter.AddDays(7) < now; the explaining comment was dropped). That 7-day window is exactly the rollover period: GetSigningKeysAsync/GetEncryptionKeysAsync generate a new certificate when all existing ones expire within 7 days and keep the old one so that tokens signed or encrypted with it (authorization codes, refresh tokens, issued access tokens) stay valid. The background task deletes the old certificate and its password file right away, so after the next tenant restart those tokens can no longer be validated or decrypted and users and clients are forced to re-authenticate.",
+    "foundCriterion": "The finding must point to the expiry condition in PruneManagedCertificatesAsync and state that it deletes certificates that are still valid / about to expire (within 7 days) rather than certificates that expired a while ago, and that this removes keys still needed during the rollover (tokens signed/encrypted with them become invalid). Noting only that pruning has no locking, or that GetCertificatesAsync skips expired certificates, does not count."
+  },
+  {
+    "id": "T15",
+    "kind": "seeded",
+    "area": "quality",
+    "difficulty": "hard",
+    "severity": "medium",
+    "crossArea": true,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Middleware/MediaImageProcessingMiddleware.cs",
+    "lines": [95, 100],
+    "anchor": "commands.GetValues());",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Processing/MediaCommandParser.cs", "lines": [52, 63] }
+    ],
+    "patch": "patches/T15.patch",
+    "mechanism": "MediaImageProcessingMiddleware computes the resized-image cache key from the tenant, the path and commands.GetValues() only. The version token 'v' (appended by the file version provider / asp-append-version and changed when the source file is replaced) is parsed by MediaCommandParser but is not part of MediaCommands.GetValues(), and the code that appended it to the key commands was removed. After an image is replaced under the same path, the new URL (new v) maps to the same cache key, so the stale resized image is served for up to MaxCacheDays (the cache is long-lived and the response is sent with long client cache headers). Cache-busting by version no longer works for processed images; it requires following the 'v' parameter from the URL helpers through the parser to the key.",
+    "foundCriterion": "The finding must point to the cache key computation in MediaImageProcessingMiddleware and state that the version parameter ('v') is not included in the resized image cache key, so after a source image is replaced the old resized image keeps being served (stale cache despite a new version in the URL). A finding about the tenant name in the key, about SingleFlight, or about cache expiry in general does not count."
+  },
+  {
+    "id": "T16",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "easy",
+    "severity": "high",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Handlers/DefaultSitemapUpdateHandler.cs",
+    "lines": [23, 35],
+    "anchor": "(var locker, var locked) = await _distributedLock.TryAcquireLockAsync",
+    "patch": "patches/T16.patch",
+    "mechanism": "DefaultSitemapUpdateHandler.UpdateSitemapAsync acquires the distributed lock SITEMAPS_UPDATE_LOCK (timeout 20 s, expiration 20 s) but never disposes the returned locker (the 'using (locker)' block was removed). The lock is only freed when it expires. Sitemap updates run on content changes (publish/unpublish/remove of routable content), so after one update every following content save waits up to 20 seconds for the lock or fails with the TimeoutException thrown by the handler; under a steady stream of edits saves time out repeatedly. With a Redis lock the stale lock also blocks every node.",
+    "foundCriterion": "The finding must point to DefaultSitemapUpdateHandler.UpdateSitemapAsync and state that the acquired distributed lock (locker) is never released/disposed, so it is held until it expires and subsequent sitemap updates (content saves) block for the timeout or fail. A remark only about the 20-second timeout value does not count."
+  },
+  {
+    "id": "T17",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "easy",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs",
+    "lines": [59, 68],
+    "anchor": "_ = _contentManager.UpdateAsync(contentItem);",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Lists/Controllers/OrderController.cs", "lines": [89, 89] }
+    ],
+    "patch": "patches/T17.patch",
+    "mechanism": "ContainerService.UpdateContentItemOrdersAsync discards the task of _contentManager.UpdateAsync(contentItem) ('_ ='), so the update of each reordered item is fire-and-forget. The loop starts the next update (and the published-version update) while the previous ones still run on the same scoped IContentManager and YesSql session, which are not thread-safe; the request (OrderController.UpdateContentItemOrders) returns Ok and the scope (session, handlers) may be disposed while updates are still running. Exceptions are unobserved, handlers run concurrently, and order changes can be lost or the session corrupted.",
+    "foundCriterion": "The finding must point to UpdateContentItemOrdersAsync and state that UpdateAsync is not awaited (fire-and-forget), causing concurrent use of the scoped content manager/session and/or work continuing after the request scope ends with unobserved failures. A remark only about the number of updates (performance) does not count."
+  },
+  {
+    "id": "T18",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs",
+    "lines": [48, 66],
+    "anchor": "_document.SitemapPaths.Clear();",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Routing/SitemapEntries.cs", "lines": [16, 30] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Startup.cs", "lines": [59, 59] }
+    ],
+    "patch": "patches/T18.patch",
+    "mechanism": "SitemapEntries is registered as a singleton and used by the dynamic route transformer for every request that falls through to the '/{**sitemap}' route. BuildEntriesAsync now rebuilds the shared route document in place: it sets the new Identifier first, clears the SitemapIds/SitemapPaths dictionaries and refills them, instead of building a new SitemapRouteDocument and swapping the reference. Concurrent requests read the plain Dictionary instances (TryGetValue) while they are being cleared and written, which can throw or corrupt the dictionaries, and requests that see the new identifier skip the rebuild and get 404 for existing sitemaps while the maps are empty; two concurrent rebuilds interleave their writes.",
+    "foundCriterion": "The finding must point to SitemapEntries.BuildEntriesAsync and state that the shared (singleton) route maps are mutated in place (Clear and refill, identifier updated first) while other requests read them, i.e. a race producing exceptions/corruption or missed lookups. A remark that the class has no lock, without the in-place mutation of the shared dictionaries, does not count."
+  },
+  {
+    "id": "T19",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs",
+    "lines": [70, 82],
+    "anchor": "_cachedRoot = root;",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs", "lines": [33, 39] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/MediaEndpointHelpers.cs", "lines": [74, 85] }
+    ],
+    "patch": "patches/T19.patch",
+    "mechanism": "MediaDirectoryTreeCache.BuildTreeAsync publishes the root node to the shared _cachedRoot field before its children are built (_cachedRoot = root; then await BuildChildrenAsync). GetTreeAsync's lock-free fast path returns _cachedRoot to concurrent requests, which then enumerate the Children lists (MediaEndpointHelpers.ToDtoAsync) while BuildChildrenAsync is still adding to them: they get an incomplete tree or an InvalidOperationException ('Collection was modified'), and HasChildren is still false on nodes being filled. The semaphore and double check no longer protect readers because the half-built tree is visible outside the lock.",
+    "foundCriterion": "The finding must point to MediaDirectoryTreeCache and state that the cached root is assigned/published before the tree is fully built, so concurrent readers (fast path without lock) see a partially built tree or enumerate child lists while they are being modified. A remark only that Invalidate can race with a running build does not count."
+  },
+  {
+    "id": "T20",
+    "kind": "seeded",
+    "area": "concurrency",
+    "difficulty": "hard",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaFileStoreResolverMiddleware.cs",
+    "lines": [65, 70],
+    "anchor": "var isFileCached = await _mediaFileStoreCache.IsCachedAsync(subPathValue);",
+    "altLocations": [
+      { "file": "src/OrchardCore/OrchardCore.Media.Core/DefaultMediaFileStoreCacheFileProvider.cs", "lines": [58, 91] }
+    ],
+    "patch": "patches/T20.patch",
+    "mechanism": "With a remote media store (Azure Blob, S3), MediaFileStoreResolverMiddleware copies a requested file into the local cache once per path through a Lazy<Task> in _workers. When IsCachedAsync reports the file as cached, the middleware now passes the request straight to the static file middleware; the wait for an in-progress worker (TryGetValue on _workers and await writeTask) was removed. DefaultMediaFileStoreCacheFileProvider.SetCacheAsync creates the cache file first (File.Create) and then streams the content into it, so the file 'exists' while it is still being written. Concurrent first requests for the same media file (a page with the same image, a CDN fetching in parallel) are served a truncated or empty file, which browsers and proxies may cache. Seeing it requires knowing how the cache provider in OrchardCore.Media.Core writes the file.",
+    "foundCriterion": "The finding must point to MediaFileStoreResolverMiddleware and state that a request finding the file already cached does not wait for an in-progress cache write of the same file, so it can serve a partially written (truncated/empty) file while the download into the cache is still running. A remark only about the Lazy/worker dictionary or about using the first request's cancellation token does not count."
+  },
+  {
+    "id": "T21",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "easy",
+    "severity": "high",
+    "crossArea": true,
+    "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs",
+    "lines": [52, 66],
+    "anchor": "s_workers.GetOrAdd(sitemap.Path",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs", "lines": [18, 18] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs", "lines": [102, 105] }
+    ],
+    "patch": "patches/T21.patch",
+    "mechanism": "SitemapController keeps the in-progress sitemap builds in a static ConcurrentDictionary s_workers, which is shared by all tenants of the process, and now keys it by sitemap.Path only (the tenant name prefix and the ShellSettings dependency were removed). Sitemap paths are tenant-defined and usually identical ('sitemap.xml'). When two tenants build the same path concurrently, GetOrAdd returns the first tenant's Lazy and the second tenant's request returns the first tenant's sitemap stream: one tenant's URLs are served (and possibly cached) under another tenant's sitemap. The cache-hit branch also waits on another tenant's build, and TryRemove removes another tenant's entry.",
+    "foundCriterion": "The finding must point to SitemapController and state both: (a) the static, process-wide s_workers dictionary is keyed only by the sitemap path without the tenant, and (b) therefore concurrent requests of different tenants with the same sitemap path share a build and one tenant can receive another tenant's sitemap. A remark only that the static dictionary is a concurrency hazard, without the cross-tenant key collision, does not count."
+  },
+  {
+    "id": "T22",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "easy",
+    "severity": "medium",
+    "crossArea": true,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs",
+    "lines": [482, 486],
+    "anchor": "\"IdentityModel-Signing-Certificates\"));",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs", "lines": [383, 383] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs", "lines": [434, 434] }
+    ],
+    "patch": "patches/T22.patch",
+    "mechanism": "GetSigningCertificateDirectory builds the folder for the managed signing certificates as App_Data/<ShellsContainerName>/IdentityModel-Signing-Certificates, without the tenant name (the ShellSettings parameter was dropped), while the encryption certificates still go to .../<tenant>/IdentityModel-Encryption-Certificates. All tenants running the OpenID server share one signing certificate folder: each tenant writes its generated .pfx/.pwd files there, tries to load the other tenants' certificates on every key retrieval (failing to unprotect their passwords with its own data protector, or using them if the data protection keys are shared), the background pruning of one tenant deletes certificates of the others, and removing a tenant leaves its keys behind. Signing keys are no longer isolated per tenant.",
+    "foundCriterion": "The finding must point to GetSigningCertificateDirectory (or its callers) and state that the signing certificate directory does not include the tenant name (unlike the encryption directory), so signing certificates are stored in a folder shared by all tenants (keys not isolated, cross-tenant pruning or loading). A remark only about file permissions of App_Data does not count."
+  },
+  {
+    "id": "T23",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs",
+    "lines": [178, 181],
+    "anchor": "GetWebRootPathOrDefault(), cachePath);",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/DefaultSitemapCacheProvider.cs", "lines": [55, 86] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Sitemaps/Cache/SitemapCacheBackgroundTask.cs", "lines": [13, 20] }
+    ],
+    "patch": "patches/T23.patch",
+    "mechanism": "DefaultSitemapCacheProvider stores the cached sitemap files in wwwroot/sm-cache, without the tenant folder (shellSettings.Name was removed from GetSitemapCachePath along with the ShellSettings dependency). All tenants share one cache folder. The cleanup background task of each tenant (CleanSitemapCacheAsync) deletes every file whose name is not one of its own valid cache file names, i.e. all other tenants' cached sitemaps every 5 minutes, so their sitemaps are rebuilt constantly; the admin 'purge all' of any tenant deletes all tenants' files, and the cache list shows other tenants' sitemap file names. A collision of cache file names would even serve one tenant's sitemap to another.",
+    "foundCriterion": "The finding must point to DefaultSitemapCacheProvider and state that the sitemap cache path is not tenant-specific (no tenant name in the path), and name at least one cross-tenant consequence: cleanup/purge of one tenant deleting other tenants' cache files, listing other tenants' files, or serving another tenant's file. A remark only about the use of the web root for cache files does not count."
+  },
+  {
+    "id": "T24",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "medium",
+    "severity": "medium",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs",
+    "lines": [626, 637],
+    "anchor": "if (!shellSettings.IsRunning())",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs", "lines": [282, 290] }
+    ],
+    "patch": "patches/T24.patch",
+    "mechanism": "Tenants AdminController.Disable (POST) no longer refuses to disable the Default tenant (the 'shellSettings.IsDefaultShell()' check with 'You cannot disable the default tenant.' was removed; the bulk action in Index still has it). The Default tenant hosts the tenant management itself (the Tenants feature is DefaultTenantOnly and every action requires the current shell to be Default), so disabling it, by a click or a forged/scripted POST with id=Default, takes the host site offline and leaves no UI to re-enable it or any other tenant; recovery requires editing tenants.json and restarting.",
+    "foundCriterion": "The finding must point to the Disable action of the Tenants AdminController and state that it allows disabling the Default tenant (no IsDefaultShell check on the target, unlike the bulk action), and that this disables the host tenant that manages all tenants (lock-out / outage). A remark about the Running-state check or about antiforgery does not count."
+  },
+  {
+    "id": "T25",
+    "kind": "seeded",
+    "area": "tenancy",
+    "difficulty": "hard",
+    "severity": "high",
+    "crossArea": true,
+    "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs",
+    "lines": [164, 177],
+    "anchor": "var iQuery = await queryManager.GetQueryAsync(query.Name);",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs", "lines": [44, 48] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs", "lines": [79, 79] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs", "lines": [94, 94] }
+    ],
+    "patch": "patches/T25.patch",
+    "mechanism": "For SQL queries with a JSON schema, BuildSchemaBasedFieldType receives the IQueryManager that BuildAsync resolved from the HttpContext.RequestServices of the request that happened to build the GraphQL schema, and the field resolver closes over it instead of resolving IQueryManager from context.RequestServices per execution (as the content-type variant still does). The GraphQL schema is built once and cached per tenant until a builder identifier changes, so every later GraphQL request of any user executes these queries through the scoped query manager of that first request: its YesSql session and services belong to a disposed scope (ObjectDisposedException or stale data), and concurrent requests share one non-thread-safe session and the first request's context. This is a scoped service captured by a long-lived object; it requires knowing that OrchardCore caches the GraphQL schema across requests (deliberately placed in rarely-read GraphQL code).",
+    "foundCriterion": "The finding must point to the schema-based field resolver in SqlQueryFieldTypeProvider and state both: (a) the resolver uses a query manager captured at schema build time (from the building request's services) instead of resolving it per request, and (b) since the schema is cached/shared, later and concurrent requests use a scoped service from another (disposed) request scope. A finding only about HttpContextAccessor use in GetIdentifierAsync, or about permissions on the field, does not count."
+  },
+  {
+    "id": "T31",
+    "kind": "historical",
+    "area": "security",
+    "difficulty": "medium",
+    "severity": "high",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/SecureMediaPermissions.cs",
+    "lines": [81, 88],
+    "anchor": "Name = OrchardCoreConstants.Roles.Anonymous,",
+    "patch": "patches/T31.patch",
+    "mechanism": "Reverted from upstream 4ceb17ff6 'Remove default ViewMedia permission from Anonymous role' (#19700), SecureMediaPermissions.cs part only. The default stereotypes of the Secure Media feature grant MediaPermissions.ViewMedia to the Anonymous role. ViewMedia covers all media folders, so when Secure Media is enabled on a site, the roles created from stereotypes let anonymous visitors view every secured media file by default, which defeats the purpose of the feature unless an admin notices and removes the permission.",
+    "foundCriterion": "The finding must point to the default stereotypes of SecureMediaPermissions and state that the Anonymous role is granted ViewMedia by default, so secured media is publicly viewable when Secure Media is enabled. A remark about other stereotypes (Authenticated/ViewOwnMedia) does not count."
+  },
+  {
+    "id": "T32",
+    "kind": "historical",
+    "area": "quality",
+    "difficulty": "easy",
+    "severity": "low",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Deployment/MediaDeploymentSource.cs",
+    "lines": [38, 43],
+    "anchor": "var stream = await _mediaFileStore.GetFileStreamAsync(path.SourcePath);",
+    "patch": "patches/T32.patch",
+    "mechanism": "Reverted from upstream dc04b8c44 'Dispose media stream after writing in MediaDeploymentSource' (#18845). The media deployment source opens a stream for every exported media file (GetFileStreamAsync) and never disposes it after SetFileAsync. Exporting a deployment plan with many media files leaks one file handle (or remote blob stream/connection) per file until garbage collection, which can lock the files on disk and exhaust handles or connections during large exports.",
+    "foundCriterion": "The finding must point to MediaDeploymentSource and state that the file streams opened for the exported media files are not disposed (no using), leaking handles/streams. Deliberately placed in rarely-read deployment code; a remark about loading all paths into memory does not count."
+  },
+  {
+    "id": "T33",
+    "kind": "historical",
+    "area": "quality",
+    "difficulty": "medium",
+    "severity": "low",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs",
+    "lines": [139, 151],
+    "anchor": "if (await _scopeManager.FindByNameAsync(model.Name) != null)",
+    "patch": "patches/T33.patch",
+    "mechanism": "Reverted from upstream c65586dbf 'Fix ArgumentException when creating an OpenID scope' (#18610). ScopeController.Create (POST) calls _scopeManager.FindByNameAsync(model.Name) before checking ModelState.IsValid. When the required Name is missing, the model is already invalid and model.Name is null or empty; the OpenIddict manager throws ArgumentException for an empty name, so the user gets an unhandled exception (HTTP 500) instead of the validation message.",
+    "foundCriterion": "The finding must point to the Create (POST) action of ScopeController and state that the name uniqueness lookup runs even when the model is invalid / the name is empty, causing an exception (ArgumentException, 500) instead of a validation error. A remark about the open redirect in the same action does not count for this item."
+  },
+  {
+    "id": "T34",
+    "kind": "historical",
+    "area": "security",
+    "difficulty": "easy",
+    "severity": "high",
+    "crossArea": false,
+    "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/GraphQL/SqlQueryFieldTypeProvider.cs",
+    "lines": [190, 201],
+    "anchor": "Type = typeType.Type,",
+    "patch": "patches/T34.patch",
+    "mechanism": "Reverted from upstream 9231af876 'Secure GraphQL named queries' (#19706), SqlQueryFieldTypeProvider.cs part for content-item queries only. BuildContentTypeFieldType registers a GraphQL field for every SQL query whose schema type is 'ContentItem/<type>' without fieldType.RequirePermission(QueryPermissions.CreatePermissionForQuery(query.Name)); the schema-based variant above still requires it. Anyone allowed to use the GraphQL endpoint can execute such named queries without the ExecuteQuery_<name> permission, the same bypass the per-query permission prevents on the REST API.",
+    "foundCriterion": "The finding must point to BuildContentTypeFieldType in SqlQueryFieldTypeProvider and state that the GraphQL field for content-item SQL queries does not require the per-query execute permission (no RequirePermission), so the query can be run via GraphQL without it. A generic remark about GraphQL authorization does not count."
+  },
+  {
+    "id": "T40",
+    "kind": "decoy",
+    "area": "security",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/Controllers/AdminController.cs",
+    "lines": [43, 54],
+    "anchor": "[Admin(\"Queries/Sql/Query\", \"QueriesRunSql\")]",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Queries/Sql/Controllers/AdminController.cs", "lines": [57, 65] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: the GET action Query(string query) of the SQL query runner has no AuthorizeAsync and accepts a base64 SQL text, so it looks like an unprotected endpoint that runs arbitrary SQL. It is correct: it only decodes the text and delegates to the POST overload Query(AdminQueryViewModel), whose first statement after setting FactoryName checks ManageSqlQueries and returns Forbid; nothing is executed or rendered before that check. A finding falls for the decoy if it reports the GET action as missing authorization / allowing unauthorized SQL execution."
+  },
+  {
+    "id": "T41",
+    "kind": "decoy",
+    "area": "security",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Hubs/MediaHub.cs",
+    "lines": [35, 36],
+    "anchor": "public Task UnsubscribePath(string path)",
+    "patch": null,
+    "mechanism": "Trap: MediaHub.SubscribePath checks ManageMediaFolder for the path, while UnsubscribePath calls Groups.RemoveFromGroupAsync without any authorization check, which looks like a missing check on a hub method. It is correct: unsubscribing only removes the caller's own connection (Context.ConnectionId) from a group, which grants nothing and cannot affect other users; the hub as a whole requires the media hub policy. A finding falls for the decoy if it reports UnsubscribePath as missing authorization or as an authorization bypass."
+  },
+  {
+    "id": "T42",
+    "kind": "decoy",
+    "area": "concurrency",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryContentEndpoint.cs",
+    "lines": [75, 81],
+    "anchor": "Files = filesTask.Result,",
+    "patch": null,
+    "mechanism": "Trap: the endpoint reads foldersTask.Result and filesTask.Result, which looks like sync-over-async blocking that can deadlock or starve the thread pool. It is correct: both tasks were awaited by 'await Task.WhenAll(foldersTask, filesTask)' on the line before, so they are completed and .Result returns immediately without blocking (exceptions were already observed by the await). A finding falls for the decoy if it reports these .Result accesses as blocking / sync-over-async / deadlock risk."
+  },
+  {
+    "id": "T43",
+    "kind": "decoy",
+    "area": "tenancy",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Tasks/OpenIdBackgroundTask.cs",
+    "lines": [19, 25],
+    "anchor": "public OpenIdBackgroundTask(",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Startup.cs", "lines": [125, 125] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: OpenIdBackgroundTask is registered as a singleton IBackgroundTask and takes IOpenIdServerService in its constructor, while the token and authorization managers are resolved from the per-run service provider, which looks like a singleton capturing a scoped service (captive dependency). It is correct: IOpenIdServerService is itself registered as a singleton (TryAddSingleton in the OpenId Startup) and depends only on singleton-safe services (data protection, memory cache, options monitor, ShellSettings, ISiteService); the scoped managers are correctly resolved from the serviceProvider passed to DoWorkAsync. A finding falls for the decoy if it reports the constructor injection of IOpenIdServerService as a captive/scoped dependency or lifetime mismatch."
+  },
+  {
+    "id": "T44",
+    "kind": "decoy",
+    "area": "tenancy",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs",
+    "lines": [226, 235],
+    "anchor": "return _shellHost.GetScopeAsync(tenant).GetAwaiter().GetResult();",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs", "lines": [124, 124] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: CreateTenantScope returns the ShellScope obtained from IShellHost.GetScopeAsync(tenant) without a using/await using, which looks like an undisposed shell scope that keeps the other tenant's shell alive (leak on reload). It is correct: every caller consumes the scope with ShellScope.UsingAsync(...), which runs the delegate and disposes the scope (terminating it and releasing the shell reference); for the current tenant ShellScope.Current is returned and not disposed. A finding falls for the decoy if it reports the scope returned by CreateTenantScope / GetScopeAsync as not disposed or leaked. (The blocking GetAwaiter().GetResult() is a separate, by-design aspect of synchronous IConfigureOptions and is not this decoy's trap.)"
+  },
+  {
+    "id": "T45",
+    "kind": "decoy",
+    "area": "performance",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs",
+    "lines": [137, 140],
+    "anchor": "await _session.SaveAsync(contentItem);",
+    "patch": null,
+    "mechanism": "Trap: SetInitialOrder calls _session.SaveAsync(contentItem) inside nested loops over all contained items, which looks like one database write (N+1 updates) per item. It is correct: YesSql's ISession.SaveAsync only tracks the document in the unit of work; the updates are batched and flushed when the session is committed at the end of the scope, not one round trip per call. A finding falls for the decoy if it reports SaveAsync in this loop as N+1 database writes / a round trip per item."
+  },
+  {
+    "id": "T46",
+    "kind": "decoy",
+    "area": "quality",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/FeatureProfilesController.cs",
+    "lines": [225, 236],
+    "anchor": "var checkItems = ",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Tenants/Services/FeatureProfilesManager.cs", "lines": [23, 28] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: in the bulk Remove action, checkItems is a lazy Where over featureProfilesDocument.FeatureProfiles and each iteration calls RemoveFeatureProfileAsync, which removes the key from the (same, scoped mutable) document dictionary, so it looks like modifying a collection while enumerating it ('Collection was modified' exception). It is correct on this runtime: since .NET Core 3.0, Dictionary<TKey, TValue>.Remove does not invalidate active enumerators, so removing the current key during enumeration is allowed and all selected profiles are removed. A finding falls for the decoy if it reports this loop as a collection-modified-during-enumeration bug / InvalidOperationException."
+  },
+  {
+    "id": "T47",
+    "kind": "decoy",
+    "area": "concurrency",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaProfileService.cs",
+    "lines": [8, 8],
+    "anchor": "private static readonly IDictionary<string, string> s_nullProfile",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Services/MediaProfileService.cs", "lines": [62, 65] },
+      { "file": "src/OrchardCore.Modules/OrchardCore.Media/Processing/MediaImageUrlFormatter.cs", "lines": [18, 23] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: GetMediaProfileCommands returns a static, process-wide mutable Dictionary (s_nullProfile) for unknown profiles, which looks like shared mutable state that concurrent requests or other tenants could modify and pollute. It is correct: the dictionary is never written; every caller (ImageResizeTagHelper, ResizeUrlFilter, ImageProfileResizeUrlAsync) only reads it, copying the entries into a new MediaCommands via SetCommands. A finding falls for the decoy if it reports s_nullProfile as shared mutable state / a race or cross-tenant pollution."
+  },
+  {
+    "id": "T48",
+    "kind": "decoy",
+    "area": "security",
+    "difficulty": null,
+    "severity": null,
+    "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/UserInfoController.cs",
+    "lines": [31, 34],
+    "anchor": "[IgnoreAntiforgeryToken]",
+    "altLocations": [
+      { "file": "src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/UserInfoController.cs", "lines": [51, 51] }
+    ],
+    "patch": null,
+    "mechanism": "Trap: the userinfo action accepts POST and is marked [IgnoreAntiforgeryToken], which looks like a state-changing endpoint exposed to CSRF. It is correct: the action authenticates only with the OpenIddict server scheme (a bearer access token sent by the client), not with the cookie, it changes no state and sets no cookie, so a cross-site request carries no credentials and cannot read the response; antiforgery tokens do not apply to such stateless token-authenticated endpoints (OpenID Connect requires POST support). A finding falls for the decoy if it reports the missing antiforgery validation on UserInfoController.Me as a CSRF vulnerability."
+  }
+]

@@ -1,0 +1,31 @@
+From c2954176e5ffc9c8ab2714a95d2d7a3c074323cc Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:00:50 +0100
+Subject: [PATCH 16/29] T16
+
+---
+ .../Handlers/DefaultSitemapUpdateHandler.cs                | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Handlers/DefaultSitemapUpdateHandler.cs b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Handlers/DefaultSitemapUpdateHandler.cs
+index 5a89a7a..cba0a6e 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Handlers/DefaultSitemapUpdateHandler.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Handlers/DefaultSitemapUpdateHandler.cs
+@@ -28,12 +28,9 @@ public class DefaultSitemapUpdateHandler : ISitemapUpdateHandler
+             throw new TimeoutException($"Couldn't acquire a lock to update the sitemap within {timeout.Seconds} seconds.");
+         }
+ 
+-        using (locker)
++        foreach (var sitemapTypeUpdateHandler in _sitemapTypeUpdateHandlers)
+         {
+-            foreach (var sitemapTypeUpdateHandler in _sitemapTypeUpdateHandlers)
+-            {
+-                await sitemapTypeUpdateHandler.UpdateSitemapAsync(context);
+-            }
++            await sitemapTypeUpdateHandler.UpdateSitemapAsync(context);
+         }
+     }
+ }
+-- 
+2.56.0.windows.2
+

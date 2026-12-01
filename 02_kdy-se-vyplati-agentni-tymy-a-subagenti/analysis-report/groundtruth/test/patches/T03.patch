@@ -1,0 +1,24 @@
+From 7e67295af4259faec548a4648ed8420eccbc2fda Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:03:27 +0100
+Subject: [PATCH 03/29] T03
+
+---
+ .../OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs         | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs b/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs
+index 4feb784..6621303 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/CopyMediaEndpoint.cs
+@@ -46,7 +46,6 @@ public static class CopyMediaEndpoint
+         string newPath)
+     {
+         if (!await authorizationService.AuthorizeAsync(httpContext.User, MediaPermissions.ManageMedia)
+-            || !await authorizationService.AuthorizeAsync(httpContext.User, MediaPermissions.ManageMediaFolder, (object)oldPath)
+             || !await authorizationService.AuthorizeAsync(httpContext.User, MediaPermissions.ManageMediaFolder, (object)newPath))
+         {
+             return httpContext.ApiForbidProblem();
+-- 
+2.56.0.windows.2
+

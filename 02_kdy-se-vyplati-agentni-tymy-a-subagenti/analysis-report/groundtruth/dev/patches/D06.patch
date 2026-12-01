@@ -1,0 +1,34 @@
+From d170c1b1fb4487b0a743f401043a844446c27a27 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:13:46 +0100
+Subject: [PATCH 6/8] D06
+
+---
+ src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs b/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
+index 66e36e9..aa31bf1 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
+@@ -12,6 +12,8 @@ namespace OrchardCore.Taxonomies;
+ 
+ public class TermShapes : ShapeTableProvider
+ {
++    private static readonly StringBuilder s_nameBuilder = new();
++
+     public override ValueTask DiscoverAsync(ShapeTableBuilder builder)
+     {
+         // Add standard alternates to a TermPart because it is rendered by a content display driver not a part display driver.
+@@ -247,7 +249,7 @@ public class TermShapes : ShapeTableProvider
+ 
+         name = name.Trim();
+         var nextIsUpper = true;
+-        var result = new StringBuilder(name.Length);
++        var result = s_nameBuilder.Clear();
+         for (var i = 0; i < name.Length; i++)
+         {
+             var c = name[i];
+-- 
+2.56.0.windows.2
+

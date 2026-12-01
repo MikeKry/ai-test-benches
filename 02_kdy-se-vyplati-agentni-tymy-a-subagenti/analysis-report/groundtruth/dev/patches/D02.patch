@@ -1,0 +1,34 @@
+From 63c6fd245262fd1d4641c5e24d2388fc0c82028f Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:11:49 +0100
+Subject: [PATCH 2/8] D02
+
+---
+ .../GraphQL/TaxonomyFieldQueryObjectType.cs                   | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Taxonomies/GraphQL/TaxonomyFieldQueryObjectType.cs b/src/OrchardCore.Modules/OrchardCore.Taxonomies/GraphQL/TaxonomyFieldQueryObjectType.cs
+index 90d6a65..35a66e8 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Taxonomies/GraphQL/TaxonomyFieldQueryObjectType.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Taxonomies/GraphQL/TaxonomyFieldQueryObjectType.cs
+@@ -38,7 +38,7 @@ public class TaxonomyFieldQueryObjectType : ObjectGraphType<TaxonomyField>
+                 var ids = x.Page(x.Source.TermContentItemIds);
+                 var contentManager = x.RequestServices.GetService<IContentManager>();
+ 
+-                var taxonomy = await contentManager.GetAsync(x.Source.TaxonomyContentItemId);
++                var taxonomy = await contentManager.GetAsync(x.Source.TaxonomyContentItemId, VersionOptions.Latest);
+ 
+                 if (taxonomy == null)
+                 {
+@@ -65,7 +65,7 @@ public class TaxonomyFieldQueryObjectType : ObjectGraphType<TaxonomyField>
+             {
+                 var contentManager = context.RequestServices.GetService<IContentManager>();
+ 
+-                return await contentManager.GetAsync(context.Source.TaxonomyContentItemId);
++                return await contentManager.GetAsync(context.Source.TaxonomyContentItemId, VersionOptions.Latest);
+             });
+     }
+ }
+-- 
+2.56.0.windows.2
+

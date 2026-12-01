@@ -1,0 +1,25 @@
+From 8065a5288413279e0ca86391f908d5bd631b4d4d Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:14:14 +0100
+Subject: [PATCH 7/8] D07
+
+---
+ .../OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs      | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs b/src/OrchardCore.Modules/OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs
+index 2f4c883..bbd54ef 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Autoroute/Handlers/AutoroutePartHandler.cs
+@@ -97,7 +97,7 @@ public class AutoroutePartHandler : ContentPartHandler<AutoroutePart>
+         if (!string.IsNullOrWhiteSpace(part.Path))
+         {
+             // Update entries from the index table after the session is committed.
+-            await _entries.UpdateEntriesAsync();
++            _ = _entries.UpdateEntriesAsync();
+ 
+             // Evict any dependent item from cache.
+             await RemoveTagAsync(part);
+-- 
+2.56.0.windows.2
+

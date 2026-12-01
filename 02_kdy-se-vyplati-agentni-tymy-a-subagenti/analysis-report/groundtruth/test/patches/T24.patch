@@ -1,0 +1,29 @@
+From 88c22168a1d534d8fc560b0e0cd4d31d96b2e18f Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:05:44 +0100
+Subject: [PATCH 24/29] T24
+
+---
+ .../OrchardCore.Tenants/Controllers/AdminController.cs      | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
+index 6b18a33..9a433ac 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
+@@ -628,12 +628,6 @@ public sealed class AdminController : Controller
+             return NotFound();
+         }
+ 
+-        if (shellSettings.IsDefaultShell())
+-        {
+-            await _notifier.ErrorAsync(H["You cannot disable the default tenant."]);
+-            return RedirectToAction(nameof(Index));
+-        }
+-
+         if (!shellSettings.IsRunning())
+         {
+             await _notifier.ErrorAsync(H["You can only disable a Running tenant."]);
+-- 
+2.56.0.windows.2
+

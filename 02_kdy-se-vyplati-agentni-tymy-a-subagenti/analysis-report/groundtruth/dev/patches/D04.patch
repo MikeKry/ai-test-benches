@@ -1,0 +1,25 @@
+From ee0ef90a6ab151d7083ded4696c97073a9043a49 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:12:50 +0100
+Subject: [PATCH 4/8] D04
+
+---
+ src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs b/src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs
+index 8c5fb3b..3589f6d 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Autoroute/Startup.cs
+@@ -86,7 +86,7 @@ public sealed class Startup : StartupBase
+         services.AddScoped<IContentHandler>(sp => sp.GetRequiredService<AutoroutePartIndexProvider>());
+ 
+         services.AddDataMigration<Migrations>();
+-        services.AddSingleton<IAutorouteEntries, AutorouteEntries>();
++        services.AddTransient<IAutorouteEntries, AutorouteEntries>();
+         services.AddScoped<IContentHandleProvider, AutorouteHandleProvider>();
+ 
+         services.Configure<GraphQLContentOptions>(options =>
+-- 
+2.56.0.windows.2
+

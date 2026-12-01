@@ -1,0 +1,25 @@
+From 8d35a3c7cc82a62a9521ee0c7afb1992b0edf47d Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:00:32 +0100
+Subject: [PATCH 07/29] T07
+
+---
+ .../OrchardCore.Sitemaps/Services/SitemapManager.cs             | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Services/SitemapManager.cs b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Services/SitemapManager.cs
+index 233d793..d5caf51 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Services/SitemapManager.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Services/SitemapManager.cs
+@@ -37,7 +37,7 @@ public class SitemapManager : ISitemapManager
+ 
+     public async Task<SitemapType> GetSitemapAsync(string sitemapId)
+     {
+-        var document = await GetDocumentAsync();
++        var document = await LoadDocumentAsync();
+         if (document.Sitemaps.TryGetValue(sitemapId, out var sitemap))
+         {
+             return sitemap;
+-- 
+2.56.0.windows.2
+

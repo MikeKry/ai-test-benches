@@ -1,0 +1,31 @@
+From 9931cdd2ce2fa98325ee18b86fbd6e7f4040548d Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:07:26 +0100
+Subject: [PATCH 26/29] T31
+
+---
+ .../OrchardCore.Media/SecureMediaPermissions.cs           | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/SecureMediaPermissions.cs b/src/OrchardCore.Modules/OrchardCore.Media/SecureMediaPermissions.cs
+index 8ff42c9..fe143bc 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/SecureMediaPermissions.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/SecureMediaPermissions.cs
+@@ -78,6 +78,14 @@ public sealed class SecureMediaPermissions : IPermissionProvider
+                     MediaPermissions.ViewOwnMedia,
+                 },
+             },
++            new PermissionStereotype
++            {
++                Name = OrchardCoreConstants.Roles.Anonymous,
++                Permissions = new[]
++                {
++                    MediaPermissions.ViewMedia,
++                },
++            },
+         };
+     }
+ 
+-- 
+2.56.0.windows.2
+

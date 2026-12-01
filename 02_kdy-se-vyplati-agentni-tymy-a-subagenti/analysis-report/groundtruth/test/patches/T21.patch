@@ -1,0 +1,75 @@
+From 60d3da64638aadc874675d0ade8a66150444ec4f Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:01:26 +0100
+Subject: [PATCH 21/29] T21
+
+---
+ .../Controllers/SitemapController.cs                   | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs
+index 5992864..d92dda7 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Sitemaps/Controllers/SitemapController.cs
+@@ -3,7 +3,6 @@ using System.Net.Mime;
+ using System.Xml.Linq;
+ using Microsoft.AspNetCore.Mvc;
+ using Microsoft.Extensions.Logging;
+-using OrchardCore.Environment.Shell;
+ using OrchardCore.Settings;
+ using OrchardCore.Sitemaps.Builders;
+ using OrchardCore.Sitemaps.Cache;
+@@ -22,7 +21,6 @@ public sealed class SitemapController : Controller
+     private readonly ISiteService _siteService;
+     private readonly ISitemapBuilder _sitemapBuilder;
+     private readonly ISitemapCacheProvider _sitemapCacheProvider;
+-    private readonly string _tenantName;
+     private readonly ILogger _logger;
+ 
+     public SitemapController(
+@@ -30,7 +28,6 @@ public sealed class SitemapController : Controller
+         ISiteService siteService,
+         ISitemapBuilder sitemapBuilder,
+         ISitemapCacheProvider sitemapCacheProvider,
+-        ShellSettings shellSettings,
+         ILogger<SitemapController> logger
+         )
+     {
+@@ -38,7 +35,6 @@ public sealed class SitemapController : Controller
+         _siteService = siteService;
+         _sitemapBuilder = sitemapBuilder;
+         _sitemapCacheProvider = sitemapCacheProvider;
+-        _tenantName = shellSettings.Name;
+         _logger = logger;
+     }
+ 
+@@ -55,7 +51,7 @@ public sealed class SitemapController : Controller
+         {
+             // When multiple requests occur for the same sitemap it 
+             // may still be building, so we wait for it to complete.
+-            if (s_workers.TryGetValue(_tenantName + sitemap.Path, out var writeTask))
++            if (s_workers.TryGetValue(sitemap.Path, out var writeTask))
+             {
+                 await writeTask.Value;
+             }
+@@ -66,7 +62,7 @@ public sealed class SitemapController : Controller
+         }
+         else
+         {
+-            var work = await s_workers.GetOrAdd(_tenantName + sitemap.Path, x => new Lazy<Task<Stream>>(async () =>
++            var work = await s_workers.GetOrAdd(sitemap.Path, x => new Lazy<Task<Stream>>(async () =>
+             {
+                 try
+                 {
+@@ -105,7 +101,7 @@ public sealed class SitemapController : Controller
+                 }
+                 finally
+                 {
+-                    s_workers.TryRemove(_tenantName + sitemap.Path, out var writeCacheTask);
++                    s_workers.TryRemove(sitemap.Path, out var writeCacheTask);
+                 }
+             }, LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+ 
+-- 
+2.56.0.windows.2
+

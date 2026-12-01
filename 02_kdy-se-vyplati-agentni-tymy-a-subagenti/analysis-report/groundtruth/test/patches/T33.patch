@@ -1,0 +1,25 @@
+From 9e1acc758612240b2bd935c57c3799cbaad88615 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:07:35 +0100
+Subject: [PATCH 28/29] T33
+
+---
+ .../OrchardCore.OpenId/Controllers/ScopeController.cs           | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+index f9ad443..530713d 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+@@ -138,7 +138,7 @@ public sealed class ScopeController : Controller
+             return Forbid();
+         }
+ 
+-        if (ModelState.IsValid && await _scopeManager.FindByNameAsync(model.Name) != null)
++        if (await _scopeManager.FindByNameAsync(model.Name) != null)
+         {
+             ModelState.AddModelError(nameof(model.Name), S["The name is already taken by another scope."]);
+         }
+-- 
+2.56.0.windows.2
+

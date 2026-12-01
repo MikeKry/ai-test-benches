@@ -1,0 +1,37 @@
+From a45dd1a30fb774e82617c4a55cfdba37e78d6c0f Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:56:00 +0100
+Subject: [PATCH 06/29] T06
+
+---
+ .../OrchardCore.Queries/Sql/SqlQuerySource.cs      | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/SqlQuerySource.cs b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/SqlQuerySource.cs
+index 38948e8..5d3a280 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Queries/Sql/SqlQuerySource.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Queries/Sql/SqlQuerySource.cs
+@@ -136,7 +136,19 @@ public sealed class SqlQuerySource : IQuerySource
+ 
+         if (documentIds.Length > 0)
+         {
+-            sqlQueryResults.Items = await _session.GetAsync<ContentItem>(documentIds);
++            var contentItems = new List<ContentItem>();
++
++            foreach (var documentId in documentIds)
++            {
++                var contentItem = await _session.GetAsync<ContentItem>(documentId);
++
++                if (contentItem != null)
++                {
++                    contentItems.Add(contentItem);
++                }
++            }
++
++            sqlQueryResults.Items = contentItems;
+         }
+ 
+         return sqlQueryResults;
+-- 
+2.56.0.windows.2
+

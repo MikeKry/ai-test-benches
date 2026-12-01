@@ -1,0 +1,211 @@
+<title>Slepá kontrola V4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #f6f7f6; --surface: #ffffff; --fg: #1d2421; --muted: #5f6b66; --line: #dde3e0;
+  --accent: #2f6f68; --accent-fg: #ffffff; --accent-soft: #e2efec; --ok: #2c7a3f; --bad: #a3321f; --warn: #a15c0b;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201d; --fg: #e3e9e6; --muted: #9aa7a1; --line: #2c3532;
+  --accent: #6fbdb2; --accent-fg: #0d1513; --accent-soft: #1f3330; --ok: #7fd197; --bad: #f2aaa1; --warn: #e8b06a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --fg: #e3e9e6; --muted: #9aa7a1; --line: #2c3532;
+  --accent: #6fbdb2; --accent-fg: #0d1513; --accent-soft: #1f3330; --ok: #7fd197; --bad: #f2aaa1; --warn: #e8b06a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); margin: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.bar { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+header.bar .wrap { padding-block: 10px; display: grid; gap: 8px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 17px; font-weight: 600; margin: 0; }
+.progress { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chip { flex: none; font: 500 13px var(--mono); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; display: flex; gap: 6px; align-items: center; }
+.chip[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.chip .dot.done { background: var(--ok); }
+.chip[aria-current="true"] .dot.done { background: var(--accent-fg); }
+main .wrap { padding-block: 16px 48px; display: grid; gap: 12px; }
+.intro { color: var(--muted); font-size: 14px; margin: 0; }
+h2 { font-size: 20px; margin: 0; line-height: 1.3; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
+details.sec { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+details.sec > summary { cursor: pointer; padding: 12px 14px; font-weight: 600; }
+.body { padding: 0 14px 14px; min-width: 0; }
+.md { overflow-wrap: anywhere; }
+.md h4 { font-size: 15px; margin: 14px 0 4px; }
+.md p { margin: 6px 0; }
+.md code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+pre.code { margin: 8px 0; overflow-x: auto; font: 12px/1.5 var(--mono); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); }
+.finding { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.finding:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+form.answer { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 14px; display: grid; gap: 12px; }
+form.answer h3 { margin: 0; font-size: 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { font: 500 15px var(--sans); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+textarea { width: 100%; min-height: 72px; font: 14px var(--sans); padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { font: 600 15px var(--sans); padding: 11px 18px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.status { font-size: 13px; color: var(--muted); }
+.status.ok { color: var(--ok); } .status.warn { color: var(--warn); }
+.judge { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.judge .agree { font-weight: 600; } .judge .agree.yes { color: var(--ok); } .judge .agree.no { color: var(--bad); }
+button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#copybox { font: 12px var(--mono); min-height: 120px; }
+</style>
+
+<header class="bar"><div class="wrap">
+  <div class="top"><h1>Slepá kontrola V4</h1><span class="progress" id="progress"></span></div>
+  <nav class="chips" id="chips" aria-label="Karty"></nav>
+</div></header>
+<main><div class="wrap" id="main">
+  <p class="intro">Načítám karty…</p>
+</div></main>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const LABEL = { yes: 'Ano', no: 'Ne', valid: 'Valid', invalid: 'Invalid', disputed: 'Disputed', A: 'Report A', B: 'Report B' };
+const EYEBROW = { found: 'Rozhodnutí o nalezení', adjudication: 'Přesnost nálezu', report: 'Kvalita reportu' };
+const SECTION = { found: 'Kandidátní nálezy běhu', adjudication: 'Nález a kód', report: 'Reporty A a B' };
+const answers = {};     // key -> saved answer (the first one; a card is locked once it has one)
+const drafts = {};      // key -> unsaved { answer, note }
+const synced = new Set(); // keys whose answer is in the database
+const STORE = 'v4-human-answers';
+let db = null, current = 0;
+
+// The earlier of two stored answers of a card (the first answer counts).
+const firstOf = (a, b) => (!a ? b : !b ? a : String(b.savedAt || '') < String(a.savedAt || '') ? b : a);
+function loadLocal() {
+  try { const v = JSON.parse(localStorage.getItem(STORE) || '{}'); for (const [k, a] of Object.entries(v || {})) answers[k] = firstOf(answers[k], a); } catch { /* storage unavailable */ }
+}
+function saveLocal() {
+  try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch { /* storage unavailable: the copy box still works */ }
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+function md(text) {
+  const out = []; let code = null;
+  for (const line of String(text || '').split('\n')) {
+    if (code !== null) { if (/^```/.test(line)) { out.push('<pre class="code">' + esc(code.join('\n')) + '</pre>'); code = null; } else code.push(line); continue; }
+    if (/^```/.test(line)) { code = []; continue; }
+    const h = line.match(/^#{1,6}\s+(.*)/);
+    if (h) { out.push('<h4>' + inline(h[1]) + '</h4>'); continue; }
+    if (!line.trim()) continue;
+    out.push('<p>' + inline(line) + '</p>');
+  }
+  return '<div class="md">' + out.join('') + '</div>';
+}
+const sec = (title, inner, open = false) => `<details class="sec"${open ? ' open' : ''}><summary>${title}</summary><div class="body">${inner}</div></details>`;
+const cur = () => DATA.cards[current];
+const answerOf = (c) => drafts[c.key] ?? answers[c.key] ?? {};
+
+function render() {
+  const c = cur();
+  const done = DATA.cards.filter((x) => answers[x.key]).length;
+  document.getElementById('progress').textContent = `${done} z ${DATA.cards.length} hotovo`;
+  document.getElementById('chips').innerHTML = DATA.cards.map((x, i) =>
+    `<button class="chip" aria-current="${i === current}" data-i="${i}"><span class="dot${answers[x.key] ? ' done' : ''}"></span>${i + 1} · ${esc(x.code)}</button>`).join('');
+  const saved = answers[c.key], v = saved ?? answerOf(c);
+  const findings = c.findings.length
+    ? c.findings.map((f) => `<div class="finding">${md(f.text)}</div>`).join('')
+    : '<p>Soudce pro tento běh nedostal žádný kandidátní nález.</p>';
+  const judge = saved ? `<div class="judge"><div class="agree ${saved.agree ? 'yes' : 'no'}">${saved.agree ? 'Souhlas se soudcem' : 'Nesouhlas se soudcem'}</div>
+      <p><b>Tvoje odpověď:</b> ${esc(LABEL[saved.answer] ?? saved.answer)}${saved.note ? ' (' + esc(saved.note) + ')' : ''}</p>
+      <p><b>Soudce:</b> ${esc(c.judge.headline)}${c.judge.findings.length ? ' Nálezy: ' + esc(c.judge.findings.join(', ')) + '.' : ''}</p>
+      <p><b>Zdůvodnění:</b> ${esc(c.judge.reason || '(bez zdůvodnění)')}</p></div>` : '';
+  const lock = saved ? ' disabled' : '';
+  document.getElementById('main').innerHTML = `
+    <div><span class="eyebrow">${EYEBROW[c.type] ?? c.type} · běh ${esc(c.code)}</span><h2>${esc(c.title)}</h2></div>
+    <p class="intro">Rozhodni sám. Rozhodnutí soudce se ukáže až po uložení tvé odpovědi; uloženou odpověď už nejde změnit.</p>
+    ${c.context ? sec('Kritérium a kód', md(c.context)) : ''}
+    ${sec(SECTION[c.type] ?? 'Nálezy', findings, true)}
+    <form class="answer" id="form">
+      <h3>${esc(c.question)}</h3>
+      <div class="seg" role="group">${c.options.map((o) => `<button type="button" data-a="${o}" aria-pressed="${v.answer === o}"${lock}>${LABEL[o]}</button>`).join('')}</div>
+      <textarea id="note" placeholder="Poznámka (nepovinná)"${saved ? ' readonly' : ''}>${esc(v.note ?? '')}</textarea>
+      <div class="actions">${saved ? '<span class="status ok">Uloženo, karta je uzamčená.</span>' : `<button class="btn" type="submit" id="save"${v.answer ? '' : ' disabled'}>Uložit a ukázat soudce</button>`}<span class="status" id="status"></span></div>
+    </form>
+    ${judge}
+    ${sec('Kopie všech odpovědí (když ukládání nefunguje)', '<p class="intro">JSON se všemi odpověďmi. Ulož ho do souboru a předej ho human-compare.mjs.</p><textarea id="copybox" readonly></textarea><div class="actions"><button class="btn ghost" type="button" id="copy">Zkopírovat</button><span class="status" id="copystatus"></span></div>')}`;
+  const box = document.getElementById('copybox');
+  if (box) box.value = JSON.stringify(DATA.cards.filter((x) => answers[x.key]).map((x) => {
+    const a = answers[x.key];
+    return { key: x.key, answer: a.answer, agree: a.agree, note: a.note ?? '', savedAt: a.savedAt ?? null };
+  }), null, 1);
+  if (saved && !synced.has(c.key)) setStatus(db ? 'Uloženo v prohlížeči; do databáze se zatím nedostalo (zkusí se znovu při dalším načtení). Kopie odpovědí je níže.' : 'Uloženo v prohlížeči. Databáze není dostupná, použij kopii odpovědí níže.', 'warn');
+}
+function setStatus(text, kind = '') { const s = document.getElementById('status'); if (s) { s.textContent = text; s.className = 'status ' + kind; } }
+
+document.addEventListener('click', async (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) { current = Number(chip.dataset.i); location.hash = 'c' + (current + 1); render(); window.scrollTo(0, 0); return; }
+  const a = e.target.closest('.seg button');
+  if (a) {
+    const c = cur();
+    drafts[c.key] = { ...(drafts[c.key] ?? answers[c.key] ?? {}), answer: a.dataset.a };
+    a.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === a));
+    document.getElementById('save').disabled = false; return;
+  }
+  if (e.target.id === 'copy') {
+    const box = document.getElementById('copybox');
+    try { await navigator.clipboard.writeText(box.value); document.getElementById('copystatus').textContent = 'Zkopírováno'; }
+    catch { box.select(); document.getElementById('copystatus').textContent = 'Text je označený, zkopíruj ho ručně'; }
+  }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'note') { const c = cur(); drafts[c.key] = { ...(drafts[c.key] ?? answers[c.key] ?? {}), note: e.target.value }; }
+});
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const c = cur();
+  if (answers[c.key]) return; // locked: the first saved answer counts
+  const d = drafts[c.key] ?? {};
+  if (!d.answer) return;
+  const v = { key: c.key, type: c.type, code: c.code, answer: d.answer, agree: d.answer === c.judge.value, note: d.note ?? '', savedAt: new Date().toISOString() };
+  // Memory and browser storage first, so the reveal and the copy box work without the database.
+  answers[c.key] = v; delete drafts[c.key];
+  saveLocal();
+  render();
+  if (db) await pushToDb(c.key);
+});
+
+async function pushToDb(key) {
+  try {
+    await db.doc('scores/' + key).set(answers[key]);
+    synced.add(key);
+    if (cur().key === key) setStatus('Uloženo.', 'ok');
+  } catch (err) {
+    if (cur().key === key) setStatus(`Uloženo v prohlížeči; do databáze se nepodařilo (${err?.code ?? 'chyba'}). Zkusí se znovu při dalším načtení, kopie je níže.`, 'warn');
+  }
+}
+
+const fromHash = Number((location.hash.match(/^#c(\d+)$/) || [])[1]);
+if (fromHash >= 1 && fromHash <= DATA.cards.length) current = fromHash - 1;
+loadLocal();
+render();
+
+(async () => {
+  try { db = await window.claude?.use?.('db'); } catch { db = null; }
+  if (!db) { render(); return; }
+  try {
+    const snap = await db.collection('scores').get();
+    for (const d of snap.docs) {
+      const r = d.data(), pick = firstOf(answers[d.id], r);
+      answers[d.id] = pick;
+      if (pick === r) synced.add(d.id);
+    }
+  } catch { /* empty store */ }
+  // A local answer missing from the database, or earlier than its copy there, is the first one: store it.
+  saveLocal();
+  render();
+  for (const key of Object.keys(answers)) if (!synced.has(key)) await pushToDb(key);
+})();
+</script>

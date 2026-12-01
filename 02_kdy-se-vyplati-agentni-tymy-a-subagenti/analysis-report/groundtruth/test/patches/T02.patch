@@ -1,0 +1,25 @@
+From b716eb28a202f96039f74ed02fdf0f0e553a5853 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:58:17 +0100
+Subject: [PATCH 02/29] T02
+
+---
+ .../OrchardCore.OpenId/Controllers/ScopeController.cs           | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+index b5e7b0d..0a57830 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+@@ -178,7 +178,7 @@ public sealed class ScopeController : Controller
+             return RedirectToAction("Index");
+         }
+ 
+-        return this.LocalRedirect(returnUrl, true);
++        return Redirect(returnUrl);
+     }
+ 
+     public async Task<IActionResult> Edit(string id, string returnUrl = null)
+-- 
+2.56.0.windows.2
+

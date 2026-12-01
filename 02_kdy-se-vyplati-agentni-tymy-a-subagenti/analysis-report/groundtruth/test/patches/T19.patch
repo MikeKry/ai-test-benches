@@ -1,0 +1,25 @@
+From 0906264ea311d8825abf5a76fb63b88727ccafef Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:04:09 +0100
+Subject: [PATCH 19/29] T19
+
+---
+ .../OrchardCore.Media/Services/MediaDirectoryTreeCache.cs       | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs b/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs
+index 574542e..cf77dc3 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Services/MediaDirectoryTreeCache.cs
+@@ -76,6 +76,8 @@ public class MediaDirectoryTreeCache
+             Children = [],
+         };
+ 
++        _cachedRoot = root;
++
+         await BuildChildrenAsync(string.Empty, root.Children);
+         root.HasChildren = root.Children.Count > 0;
+ 
+-- 
+2.56.0.windows.2
+

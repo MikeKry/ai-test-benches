@@ -1,0 +1,25 @@
+From f0e533eb2911142e25352816e098b144a62cfca9 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:02:45 +0100
+Subject: [PATCH 13/29] T13
+
+---
+ .../OrchardCore.Lists/Services/ContainerService.cs              | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs b/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
+index 5e4bbbe..61094f0 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
+@@ -185,8 +185,6 @@ public class ContainerService : IContainerService
+                 return containedItems;
+             }
+ 
+-            containedItems = containedItems.Reverse();
+-
+             // There is always an After as we clicked on Before
+             pager.Before = null;
+             if (enableOrdering)
+-- 
+2.56.0.windows.2
+

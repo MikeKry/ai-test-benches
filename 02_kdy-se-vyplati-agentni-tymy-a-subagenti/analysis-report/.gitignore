@@ -1,0 +1,6 @@
+config.env
+.authoring/
+node_modules/
+results/**/transcripts/
+snapshots/verify-*/
+review-dev/

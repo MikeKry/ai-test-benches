@@ -1,0 +1,25 @@
+From 82220dfa5a11d2afeb25447491338503177c820d Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:58:24 +0100
+Subject: [PATCH 12/29] T12
+
+---
+ .../OrchardCore.OpenId/Controllers/ScopeController.cs           | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+index 0a57830..f9ad443 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Controllers/ScopeController.cs
+@@ -100,7 +100,7 @@ public sealed class ScopeController : Controller
+             Pager = await _shapeFactory.PagerAsync(pager, count, routeData),
+         };
+ 
+-        foreach (var entry in scopes.OrderBy(x => x.DisplayName).ThenBy(x => x.Name).Skip(pager.GetStartIndex()).Take(pager.PageSize))
++        foreach (var entry in scopes.OrderBy(x => x.DisplayName).ThenBy(x => x.Name).Skip(pager.Page * pager.PageSize).Take(pager.PageSize))
+         {
+             model.Scopes.Add(entry);
+         }
+-- 
+2.56.0.windows.2
+

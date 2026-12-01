@@ -1,0 +1,28 @@
+From 0dfebb1740ff130bc3b54191199c75df0451adf0 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:02:14 +0100
+Subject: [PATCH 10/29] T10
+
+---
+ .../OrchardCore.Lists/Indexes/ContainedPartIndex.cs          | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Lists/Indexes/ContainedPartIndex.cs b/src/OrchardCore.Modules/OrchardCore.Lists/Indexes/ContainedPartIndex.cs
+index 63b56a1..a76b3eb 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Lists/Indexes/ContainedPartIndex.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Lists/Indexes/ContainedPartIndex.cs
+@@ -33,11 +33,6 @@ public class ContainedPartIndexProvider : IndexProvider<ContentItem>
+             .SingleRecordPerDocument()
+             .Map(contentItem =>
+             {
+-                if (!contentItem.Latest && !contentItem.Published)
+-                {
+-                    return null;
+-                }
+-
+                 if (!contentItem.TryGet<ContainedPart>(out var containedPart))
+                 {
+                     return null;
+-- 
+2.56.0.windows.2
+

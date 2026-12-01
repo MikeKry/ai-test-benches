@@ -1,0 +1,25 @@
+From 5eeb1bb4cae5c5c4c89f0a67ee3da76004dff4e9 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:03:35 +0100
+Subject: [PATCH 09/29] T09
+
+---
+ .../OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs b/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs
+index b2aa268..a4cfefb 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Endpoints/Api/GetDirectoryTreeEndpoint.cs
+@@ -50,6 +50,8 @@ public static class GetDirectoryTreeEndpoint
+             await mediaFileStore.TryCreateDirectoryAsync(mediaFileStore.Combine(mediaOptions.AssetsUsersFolder, userAssetFolderNameProvider.GetUserAssetFolderName(httpContext.User)));
+         }
+ 
++        directoryTreeCache.Invalidate();
++
+         var cached = await directoryTreeCache.GetTreeAsync();
+ 
+         return TypedResults.Ok(await MediaEndpointHelpers.ToDtoAsync(authorizationService, httpContext.User, cached));
+-- 
+2.56.0.windows.2
+

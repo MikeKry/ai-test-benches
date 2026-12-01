@@ -1,0 +1,25 @@
+From 7fe2dfe75c0c2050ba45fb98dbbc080f3eb18c09 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:02:55 +0100
+Subject: [PATCH 17/29] T17
+
+---
+ .../OrchardCore.Lists/Services/ContainerService.cs              | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs b/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
+index 61094f0..77fbde5 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Lists/Services/ContainerService.cs
+@@ -64,7 +64,7 @@ public class ContainerService : IContainerService
+                     }
+                 }
+ 
+-                await _contentManager.UpdateAsync(contentItem);
++                _ = _contentManager.UpdateAsync(contentItem);
+             }
+ 
+             i++;
+-- 
+2.56.0.windows.2
+

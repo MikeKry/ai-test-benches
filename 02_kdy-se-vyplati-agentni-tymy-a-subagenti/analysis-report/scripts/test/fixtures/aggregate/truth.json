@@ -1,0 +1,6 @@
+[
+  { "id": "T01", "kind": "seeded", "area": "security", "difficulty": "easy", "severity": "high", "crossArea": true },
+  { "id": "T02", "kind": "seeded", "area": "performance", "difficulty": "hard", "severity": "medium" },
+  { "id": "T03", "kind": "decoy", "area": "quality", "difficulty": null, "severity": "low" },
+  { "id": "T04", "kind": "historical", "area": "concurrency", "difficulty": "medium", "severity": "high" }
+]

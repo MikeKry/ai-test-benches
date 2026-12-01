@@ -1,0 +1,54 @@
+From a9295f0c994bef2426a11bda1be5c64003760e82 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:15:11 +0100
+Subject: [PATCH 8/8] D08
+
+---
+ .../OrchardCore.Taxonomies/TermShapes.cs          | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs b/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
+index aa31bf1..00e0a94 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Taxonomies/TermShapes.cs
+@@ -14,6 +14,15 @@ public class TermShapes : ShapeTableProvider
+ {
+     private static readonly StringBuilder s_nameBuilder = new();
+ 
++    private readonly IContentManager _contentManager;
++    private readonly IContentHandleManager _handleManager;
++
++    public TermShapes(IContentManager contentManager, IContentHandleManager handleManager)
++    {
++        _contentManager = contentManager;
++        _handleManager = handleManager;
++    }
++
+     public override ValueTask DiscoverAsync(ShapeTableBuilder builder)
+     {
+         // Add standard alternates to a TermPart because it is rendered by a content display driver not a part display driver.
+@@ -46,11 +55,9 @@ public class TermShapes : ShapeTableProvider
+                 // events and thus this code can be cached.
+ 
+                 var shapeFactory = context.ServiceProvider.GetRequiredService<IShapeFactory>();
+-                var contentManager = context.ServiceProvider.GetRequiredService<IContentManager>();
+-                var handleManager = context.ServiceProvider.GetRequiredService<IContentHandleManager>();
+ 
+                 var taxonomyContentItemId = termShape.TryGetProperty("Alias", out object alias) && alias != null
+-                    ? await handleManager.GetContentItemIdAsync(alias.ToString())
++                    ? await _handleManager.GetContentItemIdAsync(alias.ToString())
+                     : termShape.Properties["TaxonomyContentItemId"].ToString();
+ 
+                 if (taxonomyContentItemId == null)
+@@ -58,7 +65,7 @@ public class TermShapes : ShapeTableProvider
+                     return;
+                 }
+ 
+-                var taxonomyContentItem = await contentManager.GetAsync(taxonomyContentItemId);
++                var taxonomyContentItem = await _contentManager.GetAsync(taxonomyContentItemId);
+ 
+                 if (taxonomyContentItem == null)
+                 {
+-- 
+2.56.0.windows.2
+

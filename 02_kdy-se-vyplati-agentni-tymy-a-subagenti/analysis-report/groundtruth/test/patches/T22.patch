@@ -1,0 +1,48 @@
+From f8ee2cef7f218bf3656c6a0067f4e9720e9efa70 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:00:00 +0100
+Subject: [PATCH 22/29] T22
+
+---
+ .../OrchardCore.OpenId/Services/OpenIdServerService.cs    | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
+index 737d34b..1c125b7 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
+@@ -380,7 +380,7 @@ public class OpenIdServerService : IOpenIdServerService
+ 
+         try
+         {
+-            var directory = GetSigningCertificateDirectory(_shellOptions.CurrentValue, _shellSettings);
++            var directory = GetSigningCertificateDirectory(_shellOptions.CurrentValue);
+ 
+             var certificates = (await GetCertificatesAsync(directory)).Select(tuple => tuple.certificate).ToList();
+             if (certificates.Any(certificate => certificate.NotAfter.AddDays(-7) > DateTime.Now))
+@@ -431,7 +431,7 @@ public class OpenIdServerService : IOpenIdServerService
+ 
+         var certificates = new List<(string path, X509Certificate2 certificate)>();
+         certificates.AddRange(await GetCertificatesAsync(GetEncryptionCertificateDirectory(_shellOptions.CurrentValue, _shellSettings)));
+-        certificates.AddRange(await GetCertificatesAsync(GetSigningCertificateDirectory(_shellOptions.CurrentValue, _shellSettings)));
++        certificates.AddRange(await GetCertificatesAsync(GetSigningCertificateDirectory(_shellOptions.CurrentValue)));
+ 
+         foreach (var (path, certificate) in certificates)
+         {
+@@ -479,11 +479,11 @@ public class OpenIdServerService : IOpenIdServerService
+             options.ShellsContainerName,
+             settings.Name, "IdentityModel-Encryption-Certificates"));
+ 
+-    private static DirectoryInfo GetSigningCertificateDirectory(ShellOptions options, ShellSettings settings)
++    private static DirectoryInfo GetSigningCertificateDirectory(ShellOptions options)
+         => Directory.CreateDirectory(Path.Combine(
+             options.ShellsApplicationDataPath,
+             options.ShellsContainerName,
+-            settings.Name, "IdentityModel-Signing-Certificates"));
++            "IdentityModel-Signing-Certificates"));
+ 
+     private async Task<ImmutableArray<(string path, X509Certificate2 certificate)>> GetCertificatesAsync(DirectoryInfo directory)
+     {
+-- 
+2.56.0.windows.2
+

@@ -1,0 +1,26 @@
+From 1df3001e57e2cd493f408f4e24f554fa349b4789 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:59:35 +0100
+Subject: [PATCH 14/29] T14
+
+---
+ .../OrchardCore.OpenId/Services/OpenIdServerService.cs         | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
+index 16fa660..737d34b 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Services/OpenIdServerService.cs
+@@ -435,8 +435,7 @@ public class OpenIdServerService : IOpenIdServerService
+ 
+         foreach (var (path, certificate) in certificates)
+         {
+-            // Only delete expired certificates that expired at least 7 days ago.
+-            if (certificate.NotAfter.AddDays(7) < DateTime.Now)
++            if (certificate.NotAfter.AddDays(-7) < DateTime.Now)
+             {
+                 try
+                 {
+-- 
+2.56.0.windows.2
+

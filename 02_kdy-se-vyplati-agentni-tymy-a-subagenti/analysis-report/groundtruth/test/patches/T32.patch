@@ -1,0 +1,25 @@
+From dad48f6c1720aaea1c80da8a453faa53caec4cc7 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:07:34 +0100
+Subject: [PATCH 27/29] T32
+
+---
+ .../OrchardCore.Media/Deployment/MediaDeploymentSource.cs       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Deployment/MediaDeploymentSource.cs b/src/OrchardCore.Modules/OrchardCore.Media/Deployment/MediaDeploymentSource.cs
+index effab88..a3da730 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Deployment/MediaDeploymentSource.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Deployment/MediaDeploymentSource.cs
+@@ -37,7 +37,7 @@ public sealed class MediaDeploymentSource
+ 
+         foreach (var path in output)
+         {
+-            using var stream = await _mediaFileStore.GetFileStreamAsync(path.SourcePath);
++            var stream = await _mediaFileStore.GetFileStreamAsync(path.SourcePath);
+ 
+             await result.FileBuilder.SetFileAsync(path.SourcePath, stream);
+         }
+-- 
+2.56.0.windows.2
+

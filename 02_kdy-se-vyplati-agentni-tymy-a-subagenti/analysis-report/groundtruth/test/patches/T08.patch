@@ -1,0 +1,27 @@
+From e1e35e41e017b3dd31fd7f4cb1681725046f222e Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:02:06 +0100
+Subject: [PATCH 08/29] T08
+
+---
+ .../AdminNodes/ListsAdminNodeNavigationBuilder.cs               | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Lists/AdminNodes/ListsAdminNodeNavigationBuilder.cs b/src/OrchardCore.Modules/OrchardCore.Lists/AdminNodes/ListsAdminNodeNavigationBuilder.cs
+index 602416d..9438dcd 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Lists/AdminNodes/ListsAdminNodeNavigationBuilder.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Lists/AdminNodes/ListsAdminNodeNavigationBuilder.cs
+@@ -113,9 +113,9 @@ public class ListsAdminNodeNavigationBuilder : IAdminNodeNavigationBuilder
+     {
+         return (await _session.Query<ContentItem, ContentItemIndex>()
+             .With<ContentItemIndex>(x => x.Latest && x.ContentType == _node.ContentType)
+-            .Take(MaxItemsInNode)
+             .ListAsync())
+             .OrderBy(x => x.DisplayText)
++            .Take(MaxItemsInNode)
+             .ToList();
+     }
+ 
+-- 
+2.56.0.windows.2
+

@@ -1,0 +1,38 @@
+From 6d65a4c99dff5a66d686a1eb9597c5982384f810 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:04:01 +0100
+Subject: [PATCH 15/29] T15
+
+---
+ .../Middleware/MediaImageProcessingMiddleware.cs     | 12 +-----------
+ 1 file changed, 1 insertion(+), 11 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Media/Middleware/MediaImageProcessingMiddleware.cs b/src/OrchardCore.Modules/OrchardCore.Media/Middleware/MediaImageProcessingMiddleware.cs
+index 3c5f09a..e880727 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Media/Middleware/MediaImageProcessingMiddleware.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Media/Middleware/MediaImageProcessingMiddleware.cs
+@@ -94,20 +94,10 @@ internal sealed class MediaImageProcessingMiddleware : IMiddleware
+         var contentType = MediaResizingConstants.FormatToContentType(format);
+         var fileExtension = MediaResizingConstants.ContentTypeToExtension(contentType);
+ 
+-        // Include the optional version token ("v") in the cache key so that replacing the source
+-        // file (which changes the version) produces a new cache entry instead of serving a stale
+-        // resized image.
+-        var keyCommands = commands.GetValues();
+-        var versionValue = context.Request.Query[MediaCommands.VersionCommand].ToString();
+-        if (!string.IsNullOrEmpty(versionValue))
+-        {
+-            keyCommands = keyCommands.Append(new KeyValuePair<string, string>(MediaCommands.VersionCommand, versionValue));
+-        }
+-
+         var cacheKey = ResizedImageCacheKey.Compute(
+             _shellSettings.Name,
+             remaining.Value!,
+-            keyCommands);
++            commands.GetValues());
+ 
+         // Try the cache first.
+         var cached = await _cache.GetAsync(cacheKey, fileExtension, context.RequestAborted);
+-- 
+2.56.0.windows.2
+

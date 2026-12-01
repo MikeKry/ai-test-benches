@@ -1,0 +1,25 @@
+From 88308a732fc94ffa5d82f28953968f877fa1178c Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 09:13:16 +0100
+Subject: [PATCH 5/8] D05
+
+---
+ .../OrchardCore.Taxonomies/Controllers/TagController.cs         | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/TagController.cs b/src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/TagController.cs
+index 3a93609..e6cea03 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/TagController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Taxonomies/Controllers/TagController.cs
+@@ -94,8 +94,6 @@ public sealed class TagController : Controller, IUpdateModel
+ 
+         if (!ModelState.IsValid)
+         {
+-            await _session.CancelAsync();
+-
+             return BadRequest();
+         }
+ 
+-- 
+2.56.0.windows.2
+

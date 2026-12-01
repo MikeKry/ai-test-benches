@@ -1,0 +1,1 @@
+{ "modules": ["OrchardCore.OpenId", "OrchardCore.Media", "OrchardCore.Lists", "OrchardCore.Tenants", "OrchardCore.Queries", "OrchardCore.Sitemaps"] }

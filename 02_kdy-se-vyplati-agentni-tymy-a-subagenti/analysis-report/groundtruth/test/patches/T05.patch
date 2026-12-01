@@ -1,0 +1,28 @@
+From 118ac5e988190b12caf95d0c9106201c6ebaf908 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 10:58:54 +0100
+Subject: [PATCH 05/29] T05
+
+---
+ .../Configuration/OpenIdValidationConfiguration.cs           | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs b/src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs
+index d724390..5321d57 100644
+--- a/src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs
++++ b/src/OrchardCore.Modules/OrchardCore.OpenId/Configuration/OpenIdValidationConfiguration.cs
+@@ -152,11 +152,6 @@ public sealed class OpenIdValidationConfiguration : IConfigureOptions<Authentica
+                     SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512));
+             }
+ 
+-            // When the server is another tenant, don't allow the current tenant
+-            // to choose the valid audiences, as this would otherwise allow it
+-            // to validate/introspect tokens meant to be used with another tenant.
+-            options.Audiences.Add(OpenIdConstants.Prefixes.Tenant + _shellSettings.Name);
+-
+             // Note: token entry validation must be enabled to be able to validate reference tokens.
+             options.EnableTokenEntryValidation = configuration.UseReferenceAccessTokens;
+ 
+-- 
+2.56.0.windows.2
+

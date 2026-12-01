@@ -1,0 +1,25 @@
+From 8d32d48289af4170d9a538d3d18d742dec03de36 Mon Sep 17 00:00:00 2001
+From: author <author@localhost>
+Date: Sat, 28 Nov 2026 11:05:11 +0100
+Subject: [PATCH 04/29] T04
+
+---
+ .../OrchardCore.Tenants/Controllers/AdminController.cs          | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
+index 157f684..6b18a33 100644
+--- a/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
++++ b/src/OrchardCore.Modules/OrchardCore.Tenants/Controllers/AdminController.cs
+@@ -501,7 +501,7 @@ public sealed class AdminController : Controller
+             model.DatabaseProvider = shellSettings["DatabaseProvider"];
+             model.TablePrefix = shellSettings["TablePrefix"];
+             model.Schema = shellSettings["Schema"];
+-            model.ConnectionString = GetDisplayedConnectionString(shellSettings["ConnectionString"]);
++            model.ConnectionString = shellSettings["ConnectionString"];
+             model.RecipeName = shellSettings["RecipeName"];
+             ApplyPresetDatabaseConfiguration(model);
+             ApplyConfiguredDatabasePatterns(model);
+-- 
+2.56.0.windows.2
+
