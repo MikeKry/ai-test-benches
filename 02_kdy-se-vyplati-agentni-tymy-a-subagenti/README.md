@@ -42,7 +42,7 @@ states every element of the criterion. `patches/` are the seeded and historical 
 
 `prereg/rubric.md` (runs, eligibility, judging, outcomes, the "notable" rule, hypotheses H1-H5, human check) was
 committed before the first test-set run. `prereg/MANIFEST.sha256` holds the hashes of everything that defines
-the measurement. Every later change, with its date and reason, is in `prereg/amendments.md`.
+the measurement.
 
 ## Scoring
 
